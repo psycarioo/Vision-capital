@@ -1916,6 +1916,91 @@
             return notes;
         }
 
+        function getNormalizedErrorLessons(dateKey) {
+            const raw = appData.disciplineLogs && appData.disciplineLogs[dateKey];
+            const out = { S1: {}, S2: {}, S3: {}, S4: {} };
+            if (!raw || typeof raw !== 'object' || !raw.errorLessons || typeof raw.errorLessons !== 'object') {
+                return out;
+            }
+            DISC_SESSION_KEYS.forEach(sk => {
+                const map = raw.errorLessons[sk];
+                if (!map || typeof map !== 'object') return;
+                Object.entries(map).forEach(([errId, txt]) => {
+                    if (typeof txt === 'string' && txt.trim().length > 0) {
+                        out[sk][errId] = txt;
+                    }
+                });
+            });
+            return out;
+        }
+
+        function hasAnyErrorLessonData(lessonsObj) {
+            if (!lessonsObj || typeof lessonsObj !== 'object') return false;
+            return DISC_SESSION_KEYS.some(sk => {
+                const map = lessonsObj[sk];
+                if (!map || typeof map !== 'object') return false;
+                return Object.values(map).some(txt => String(txt || '').trim().length > 0);
+            });
+        }
+
+        function updateErrorLessonNote(errId, value) {
+            if (!errId) return;
+            const dateKey = getActiveDisciplineDateKey();
+            if (!appData.disciplineLogs || typeof appData.disciplineLogs !== 'object') {
+                appData.disciplineLogs = {};
+            }
+            const sessions = getNormalizedDaySessions(dateKey);
+            const tiltNotes = getNormalizedTiltNotes(dateKey);
+            const reviews = getNormalizedDayReviews(dateKey);
+            const errorLessons = getNormalizedErrorLessons(dateKey);
+
+            selectedDisciplineSessions.forEach(sk => {
+                const trimmed = String(value || '');
+                if (trimmed.trim().length > 0) {
+                    errorLessons[sk][errId] = trimmed;
+                } else {
+                    delete errorLessons[sk][errId];
+                }
+            });
+
+            if (hasAnySessionData(sessions, tiltNotes) || hasAnyReviewData(reviews) || hasAnyErrorLessonData(errorLessons)) {
+                appData.disciplineLogs[dateKey] = { sessions, tiltNotes, reviews, errorLessons };
+            } else {
+                delete appData.disciplineLogs[dateKey];
+            }
+            saveData();
+        }
+
+        function collectErrorLessonsForWeek(weekKeys) {
+            const labelLookup = {};
+            (ERROR_LABEL_MAP && typeof ERROR_LABEL_MAP === 'object' ? Object.entries(ERROR_LABEL_MAP) : []).forEach(([k, v]) => {
+                labelLookup[k] = v;
+            });
+            DISC_ERROR_GROUPS.forEach(g => g.items.forEach(it => { labelLookup[it.id] = it.label; }));
+
+            const entries = [];
+            (weekKeys || []).forEach(dk => {
+                const sessions = getNormalizedDaySessions(dk);
+                const lessons = getNormalizedErrorLessons(dk);
+                DISC_SESSION_KEYS.forEach(sk => {
+                    const map = lessons[sk] || {};
+                    Object.entries(map).forEach(([errId, txt]) => {
+                        const clean = String(txt || '').trim();
+                        if (!clean) return;
+                        entries.push({
+                            dateKey: dk,
+                            session: sk,
+                            errId,
+                            label: labelLookup[errId] || errId,
+                            lesson: clean,
+                            checked: Boolean(sessions[sk] && Array.isArray(sessions[sk].errors) && sessions[sk].errors.includes(errId))
+                        });
+                    });
+                });
+            });
+            return entries;
+        }
+
         function getNormalizedDaySessions(dateKey) {
             const raw = appData.disciplineLogs && appData.disciplineLogs[dateKey];
             const base = createEmptyDaySessions();
@@ -2448,8 +2533,9 @@
         }
         function persistDisciplineDay(dateKey, sessions, tiltNotes, reviews) {
             if (!appData.disciplineLogs || typeof appData.disciplineLogs !== 'object') appData.disciplineLogs = {};
-            if (hasAnySessionData(sessions, tiltNotes) || hasAnyReviewData(reviews)) {
-                appData.disciplineLogs[dateKey] = { sessions, tiltNotes, reviews };
+            const errorLessons = getNormalizedErrorLessons(dateKey);
+            if (hasAnySessionData(sessions, tiltNotes) || hasAnyReviewData(reviews) || hasAnyErrorLessonData(errorLessons)) {
+                appData.disciplineLogs[dateKey] = { sessions, tiltNotes, reviews, errorLessons };
             } else {
                 delete appData.disciplineLogs[dateKey];
             }
@@ -2570,6 +2656,36 @@
                                 <div class="flex flex-wrap gap-1.5">${renderChips('positives', posFav.items, 'bg-emerald-500/20 border-emerald-500 text-emerald-200')}</div>
                             </div>
                         </div>
+                        ${(() => {
+                            const lessonsMap = getNormalizedErrorLessons(dateKey)[primarySk] || {};
+                            const activeErrIds = Array.from(new Set([
+                                ...(sData.errors || []),
+                                ...Object.keys(lessonsMap).filter(k => String(lessonsMap[k] || '').trim().length > 0)
+                            ]));
+                            if (activeErrIds.length === 0) return '';
+                            const labelMap = {};
+                            Object.entries(ERROR_LABEL_MAP || {}).forEach(([k, v]) => { labelMap[k] = v; });
+                            DISC_ERROR_GROUPS.forEach(g => g.items.forEach(it => { labelMap[it.id] = it.label; }));
+                            return `
+                                <div class="bg-dark-900/80 border border-rose-500/35 rounded-xl p-3 space-y-2.5">
+                                    <p class="text-[11px] font-black uppercase tracking-wider text-rose-300">Ce que l'erreur m'a appris (${escapeHtml(label)})</p>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                                        ${activeErrIds.map(errId => {
+                                            const lbl = labelMap[errId] || errId;
+                                            const val = lessonsMap[errId] || '';
+                                            return `
+                                                <div class="bg-black/45 border border-neutral-800 rounded-lg p-2.5 space-y-1">
+                                                    <label class="block text-[10px] font-black uppercase tracking-wider text-gold-300">${escapeHtml(lbl)}</label>
+                                                    <textarea rows="2" placeholder="Ce que cette erreur m'a appris..."
+                                                        oninput="updateErrorLessonNote('${escapeHtml(errId)}', this.value)"
+                                                        class="w-full px-2.5 py-1.5 text-xs font-semibold text-white resize-none">${escapeHtml(val)}</textarea>
+                                                </div>
+                                            `;
+                                        }).join('')}
+                                    </div>
+                                </div>
+                            `;
+                        })()}
                         <div class="bg-dark-900/70 border border-neutral-800 rounded-xl overflow-hidden">
                             <button type="button" onclick="toggleWeekMicroCard('errpos_more_${primarySk}')" class="w-full px-3.5 py-2.5 flex items-center justify-between text-left hover:bg-neutral-800/50 transition">
                                 <span class="text-[11px] font-black uppercase tracking-wider text-gold-400"><i class="fa-solid fa-chevron-${isMoreOpen ? 'down' : 'right'} mr-2 text-[10px]"></i>Volet erreurs et points positifs (plus d'infos)</span>
@@ -2754,6 +2870,23 @@
                 `).join('')
                 : `<p class="text-xs font-semibold text-neutral-400">Aucune erreur dominante relevée sur la semaine passée.</p>`;
 
+            const prevErrorLessons = collectErrorLessonsForWeek(prevWeekKeys);
+            const lessonsCardHTML = prevErrorLessons.length > 0
+                ? `
+                    <div class="p-3 rounded-xl bg-black/45 border border-amber-500/35 space-y-2">
+                        <p class="text-[10px] font-black uppercase tracking-wider text-amber-300">Analyse de fin de semaine • Ce que les erreurs m'ont appris</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                            ${prevErrorLessons.map(item => `
+                                <div class="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/25 space-y-0.5">
+                                    <p class="text-[11px] font-black text-amber-200">${escapeHtml(item.label)} <span class="text-neutral-400 font-bold">(${escapeHtml(formatShortDate(item.dateKey))} • ${escapeHtml(item.session)})</span></p>
+                                    <p class="text-xs font-semibold text-neutral-100 leading-snug">${escapeHtml(item.lesson)}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `
+                : '';
+
             const posCardHTML = msgs.positiveLines.length > 0
                 ? msgs.positiveLines.map(line => `<p class="text-xs font-bold text-emerald-100 leading-relaxed">• ${escapeHtml(line)}</p>`).join('')
                 : `<p class="text-xs font-semibold text-neutral-400">Aucun comportement positif coché sur la semaine passée.</p>`;
@@ -2778,6 +2911,7 @@
                             <p class="text-[11px] font-bold text-neutral-100 leading-snug">• ${escapeHtml(msgs.noTradePhrases[1])}</p>
                         </div>
                     </div>
+                    ${lessonsCardHTML}
                 `;
             }
 
