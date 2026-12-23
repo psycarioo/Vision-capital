@@ -1867,38 +1867,26 @@
 
         const DISC_POSITIVE_GROUPS = [
             {
-                chapter: 'Cadre',
+                chapter: 'Favoris',
                 items: [
+                    { id: 'patient', label: 'Patience' },
                     { id: 'plan_respected', label: 'Plan respecté' },
-                    { id: 'execution', label: 'Exécution propre' },
-                    { id: 'close_charts_revenge', label: 'Coupure anti-revenge' }
+                    { id: 'accept_sl', label: 'SL assumé' },
+                    { id: 'close_charts_revenge', label: 'Coupure anti-revenge' },
+                    { id: 'execution', label: 'Exécution propre' }
                 ]
             },
             {
-                chapter: 'Validation',
+                chapter: 'Plus d\'infos',
                 items: [
+                    { id: 'cadre', label: 'Cadre' },
+                    { id: 'validation', label: 'Validation' },
                     { id: 'wait_confirmation', label: 'Confirmation' },
-                    { id: 'patient', label: 'Patience' }
-                ]
-            },
-            {
-                chapter: 'Sizing OK',
-                items: [
                     { id: 'good_sizing', label: 'Sizing OK' },
-                    { id: 'accept_sl', label: 'SL assumé' }
-                ]
-            },
-            {
-                chapter: 'Mindset / Proba',
-                items: [
+                    { id: 'mindset_proba', label: 'Mindset proba' },
                     { id: 'think_proba', label: 'Proba / RR' },
-                    { id: 'think_pct_rr', label: 'Vision % / R' }
-                ]
-            },
-            {
-                chapter: 'Erreur',
-                items: [
-                    { id: 'accept_error', label: 'Erreur assumée' }
+                    { id: 'think_pct_rr', label: 'Vision % / R' },
+                    { id: 'accept_error', label: 'Erreur' }
                 ]
             }
         ];
@@ -2772,17 +2760,16 @@
 
                 content.innerHTML = `
                     <div class="space-y-3">
-                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
-                            <div class="lg:col-span-5 bg-dark-900/80 border border-rose-500/30 rounded-xl p-3 space-y-2">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div class="bg-dark-900/80 border border-rose-500/30 rounded-xl p-3 space-y-2">
                                 <p class="text-[11px] font-black uppercase tracking-wider text-rose-400">Erreurs clés favoris</p>
                                 <div class="flex flex-wrap gap-1.5">${renderChips('errors', errFav.items, 'bg-rose-500/20 border-rose-500 text-rose-200')}</div>
                             </div>
-                            <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
-                                ${DISC_POSITIVE_GROUPS.map(grp => `
-                                    <div class="bg-dark-900/80 border border-emerald-500/25 rounded-xl p-2.5 space-y-1.5">
-                                        <p class="text-[10px] font-black uppercase tracking-wider text-emerald-400">${escapeHtml(grp.chapter)}</p>
-                                        <div class="flex flex-wrap gap-1">${renderChips('positives', grp.items, 'bg-emerald-500/20 border-emerald-500 text-emerald-200')}</div>
-                                    </div>
+                            <div class="bg-dark-900/80 border border-emerald-500/30 rounded-xl p-3 space-y-2">
+                                <p class="text-[11px] font-black uppercase tracking-wider text-emerald-400">Points positifs clés favoris</p>
+                                <div class="flex flex-wrap gap-1.5">${renderChips('positives', posFav.items, 'bg-emerald-500/20 border-emerald-500 text-emerald-200')}</div>
+                            </div>
+                        </div>
                                 `).join('')}
                             </div>
                         </div>
@@ -2827,7 +2814,10 @@
                                         <p class="text-[10px] font-black uppercase tracking-wider text-rose-300">Erreurs complémentaires</p>
                                         <div class="flex flex-wrap gap-1.5">${renderChips('errors', errMore.items, 'bg-rose-500/20 border-rose-500 text-rose-200')}</div>
                                     </div>
-
+                                    <div class="space-y-1.5">
+                                        <p class="text-[10px] font-black uppercase tracking-wider text-emerald-300">Points positifs complémentaires</p>
+                                        <div class="flex flex-wrap gap-1.5">${renderChips('positives', posMore.items, 'bg-emerald-500/20 border-emerald-500 text-emerald-200')}</div>
+                                    </div>
                                 </div>
                             ` : ''}
                         </div>
@@ -4527,10 +4517,16 @@
             const tb = document.getElementById('rtTable');
             if (!tb) return;
 
-            let head = `<thead class="bg-dark-800 text-neutral-400"><tr><th class="p-2.5">Score</th><th class="p-2.5 text-left">Jour</th>${S.habits.map(h => `
-                <th class="p-2.5 min-w-[140px]">
+            let head = `<thead class="bg-dark-800 text-neutral-400"><tr><th class="p-2.5">Score</th><th class="p-2.5 text-left">Jour</th>${S.habits.map((h, hIdx) => `
+                <th class="p-2.5 min-w-[148px]">
                     ${rtEditMode
-                        ? `<input type="text" value="${escapeHtml(h.n)}" onchange="renameRoutineHabitInline(${h.id}, this.value)" class="w-full px-2 py-1 text-xs font-black text-white text-center">`
+                        ? `
+                            <div class="flex items-center justify-center gap-1 mb-1">
+                                <button type="button" onclick="moveRoutineHabit(${h.id}, -1)" ${hIdx === 0 ? 'disabled' : ''} title="Déplacer à gauche" class="px-1.5 py-0.5 rounded bg-neutral-800 hover:bg-neutral-700 disabled:opacity-30 text-[10px] font-black text-sky-300">←</button>
+                                <button type="button" onclick="moveRoutineHabit(${h.id}, 1)" ${hIdx === S.habits.length - 1 ? 'disabled' : ''} title="Déplacer à droite" class="px-1.5 py-0.5 rounded bg-neutral-800 hover:bg-neutral-700 disabled:opacity-30 text-[10px] font-black text-sky-300">→</button>
+                            </div>
+                            <input type="text" value="${escapeHtml(h.n)}" onchange="renameRoutineHabitInline(${h.id}, this.value)" class="w-full px-2 py-1 text-xs font-black text-white text-center">
+                          `
                         : `<button type="button" onclick="openHabitAlarmModal(${h.id})" title="Cliquer pour paramétrer l'alarme et le titre" class="font-black text-white hover:text-sky-300 transition">${escapeHtml(h.e || '⭐')} ${escapeHtml(h.n)}</button>`
                     }
                     ${formatAlarmBadge(h)}
@@ -4566,6 +4562,20 @@
             renderRoutineTracker();
             const nextLv = calcRoutineXP().lv;
             if (nextLv > prevLv) showToast('⚡ Niveau supérieur ! Niv. ' + nextLv);
+        }
+
+        function moveRoutineHabit(habitId, delta) {
+            ensureRoutineState();
+            const habits = appData.routineTracker.habits;
+            const idx = habits.findIndex(x => x.id === habitId);
+            if (idx === -1) return;
+            const targetIdx = idx + delta;
+            if (targetIdx < 0 || targetIdx >= habits.length) return;
+            saveStateForUndo();
+            const [item] = habits.splice(idx, 1);
+            habits.splice(targetIdx, 0, item);
+            saveData();
+            renderRoutineTracker();
         }
 
         function deleteRoutineHabit(habitId) {
