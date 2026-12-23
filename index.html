@@ -445,6 +445,11 @@
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-800 pb-4">
                         <div class="flex items-center gap-2.5 flex-wrap w-full sm:w-auto">
                             <div id="discSessionTabs" class="grid grid-cols-4 gap-2 w-full sm:w-auto"></div>
+                            <button type="button" id="discTotalWeekBtn" onclick="toggleDisciplineWeekSummaryMode()" title="Vue synthèse de toutes les sessions de la semaine (Lun-Ven)"
+                                class="px-3 py-2 rounded-xl border text-xs font-black uppercase tracking-wider transition flex items-center gap-1.5 shrink-0 bg-dark-800 border-neutral-800 text-neutral-400 hover:border-gold-500/60 hover:text-gold-300">
+                                <i class="fa-solid fa-table-cells-large text-[11px]"></i>
+                                <span>Total semaine</span>
+                            </button>
                             <button type="button" id="discMultiSelectBtn" onclick="toggleDisciplineMultiMode()" title="Activer/désactiver la sélection multiple des sessions"
                                 class="px-3 py-2 rounded-xl border text-xs font-black uppercase tracking-wider transition flex items-center gap-1.5 shrink-0 bg-dark-800 border-neutral-800 text-neutral-400 hover:border-neutral-700 hover:text-white">
                                 <i class="fa-solid fa-layer-group text-[11px]"></i>
@@ -479,6 +484,9 @@
                                 <button type="button" data-review-tab="execution" onclick="switchReviewTab('execution')" class="review-tab-btn px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider border border-neutral-800 bg-dark-900 text-neutral-400 hover:text-white transition">
                                     Exécution
                                 </button>
+                                <button type="button" data-review-tab="errpos" onclick="switchReviewTab('errpos')" class="review-tab-btn px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider border border-neutral-800 bg-dark-900 text-neutral-400 hover:text-white transition">
+                                    Erreurs / +
+                                </button>
                             </div>
                             <span id="reviewActiveSessionBadge" class="text-[11px] font-black text-neutral-400 tabular-nums">Session : S1</span>
                         </div>
@@ -486,7 +494,10 @@
                         <div id="reviewTabContent"></div>
                     </div>
 
-                    <!-- Système d'évaluation 2 colonnes (conservé) -->
+                    <!-- Vue Total semaine (micro-fiches Lun-Ven / S1-S4) -->
+                    <div id="discWeekSummaryPanel" class="hidden space-y-4"></div>
+
+                    <!-- Système d'évaluation 2 colonnes (condensé) -->
                     <div id="discTwoColGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
                 </div>
             </div>
@@ -1717,60 +1728,44 @@
 
         const DISC_ERROR_GROUPS = [
             {
-                chapter: 'Psychologie & Émotions',
+                chapter: 'Mental',
                 items: [
                     { id: 'fomo', label: 'FOMO' },
                     { id: 'revenge', label: 'Revenge' },
                     { id: 'impatience', label: 'Impatience' },
-                    { id: 'stress', label: 'Stress' },
-                    { id: 'greed', label: 'Gourmandise' },
-                    { id: 'tilt', label: 'Tilt' }
+                    { id: 'tilt', label: 'Tilt' },
+                    { id: 'not_focused_enough', label: 'Manque focus' }
                 ]
             },
             {
-                chapter: 'Focus & Biais',
+                chapter: 'Plan & Risque',
                 items: [
-                    { id: 'focus_pnl', label: 'Focus sur PnL' },
-                    { id: 'focus_discretionary', label: 'Focus discrétionnaire' },
-                    { id: 'not_focused_enough', label: 'Pas assez concentré' }
-                ]
-            },
-            {
-                chapter: 'Plan, Risque & Exécution',
-                items: [
-                    { id: 'plan_broken', label: 'Non-respect du plan' },
-                    { id: 'overtrading', label: 'Overtrading / Trop de trades' },
-                    { id: 'bad_sizing', label: 'Non-respect du sizing / Risque trop élevé' },
-                    { id: 'early_entry', label: 'Entrée anticipée sans confirmation' },
-                    { id: 'not_daring', label: 'Ne pas oser' }
+                    { id: 'plan_broken', label: 'Hors plan' },
+                    { id: 'overtrading', label: 'Overtrading' },
+                    { id: 'bad_sizing', label: 'Sizing / Risque' },
+                    { id: 'early_entry', label: 'Anticipation' },
+                    { id: 'focus_pnl', label: 'Focus PnL' }
                 ]
             }
         ];
 
         const DISC_POSITIVE_GROUPS = [
             {
-                chapter: 'Psychologie & Sang-froid',
+                chapter: 'Mental',
                 items: [
-                    { id: 'patient', label: 'Patient' },
-                    { id: 'close_charts_revenge', label: 'Close les charts alors que je veux revenge' },
-                    { id: 'accept_sl', label: "J'assume mon SL" },
-                    { id: 'accept_error', label: "J'assume mon erreur" }
+                    { id: 'patient', label: 'Patience' },
+                    { id: 'close_charts_revenge', label: 'Coupure anti-revenge' },
+                    { id: 'accept_sl', label: 'SL assumé' },
+                    { id: 'accept_error', label: 'Erreur assumée' }
                 ]
             },
             {
-                chapter: 'Mindset & Probabilités',
+                chapter: 'Exécution',
                 items: [
-                    { id: 'think_proba', label: 'Penser en proba' },
-                    { id: 'think_pct_rr', label: 'Penser pourcentage / RR' }
-                ]
-            },
-            {
-                chapter: 'Exécution, Risque & Plan',
-                items: [
-                    { id: 'execution', label: 'Exécution' },
-                    { id: 'plan_respected', label: 'Respect du plan' },
-                    { id: 'good_sizing', label: 'Respect du sizing / Risque maîtrisé' },
-                    { id: 'wait_confirmation', label: 'Attente de confirmation avant entrée' },
+                    { id: 'plan_respected', label: 'Plan respecté' },
+                    { id: 'good_sizing', label: 'Sizing OK' },
+                    { id: 'wait_confirmation', label: 'Confirmation' },
+                    { id: 'think_proba', label: 'Proba / RR' }
                 ]
             }
         ];
@@ -2322,8 +2317,31 @@
 
 
         let activeReviewTab = 'context';
+        let disciplineWeekSummaryMode = false;
+        let expandedWeekMicroCards = new Set();
+
+        function toggleDisciplineWeekSummaryMode() {
+            disciplineWeekSummaryMode = !disciplineWeekSummaryMode;
+            renderDisciplineView();
+        }
+
+        function toggleWeekMicroCard(cardKey) {
+            if (expandedWeekMicroCards.has(cardKey)) expandedWeekMicroCards.delete(cardKey);
+            else expandedWeekMicroCards.add(cardKey);
+            renderWeekSummaryPanel();
+        }
+
+        function jumpToDaySession(dateKey, sessionKey) {
+            disciplineWeekSummaryMode = false;
+            activeDisciplineDateKey = dateKey;
+            disciplineMultiSelectMode = false;
+            selectedDisciplineSessions = [sessionKey];
+            saveData();
+            renderDisciplineView();
+        }
+
         function switchReviewTab(tabName) {
-            activeReviewTab = ['context', 'orbib', 'construction', 'execution'].includes(tabName) ? tabName : 'context';
+            activeReviewTab = ['context', 'orbib', 'construction', 'execution', 'errpos'].includes(tabName) ? tabName : 'context';
             renderReviewCard();
         }
         function createEmptyReviewObj() {
@@ -2484,6 +2502,29 @@
                 content.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-3 gap-3">${renderBox('M5','m5',[['vwapReject','Rejet VWAP'],['gap','Gap'],['body','Corps'],['reaction','Réaction']])}${renderBox('M1','m1',[['fvg','FVG'],['gap','Gap'],['orderflow','Order flow'],['force','Force']])}${renderBox('S15','s15',[['orderflow','Order flow'],['reaction','Réaction'],['force','Force']])}</div>`;
                 return;
             }
+            if (activeReviewTab === 'errpos') {
+                const daySessions = getNormalizedDaySessions(dateKey);
+                const sData = daySessions[primarySk] || { errors: [], positives: [] };
+                const renderMiniList = (kind, title, groups, accentCls, activeCls) => `
+                    <div class="bg-dark-900/80 border border-neutral-800 rounded-xl p-3 space-y-2">
+                        <p class="text-[11px] font-black uppercase tracking-wider ${accentCls}">${title}</p>
+                        ${groups.map(grp => `
+                            <div class="space-y-1">
+                                <p class="text-[10px] font-bold text-neutral-500">${escapeHtml(grp.chapter)}</p>
+                                <div class="flex flex-wrap gap-1.5">
+                                    ${grp.items.map(it => {
+                                        const isOn = sData[kind].includes(it.id);
+                                        return `<button type="button" onclick="toggleDisciplineCriterion('${kind}','${it.id}')" class="px-2.5 py-1 rounded-lg border text-[11px] font-extrabold transition ${isOn ? activeCls : 'bg-dark-800 border-neutral-800 text-neutral-400 hover:text-white'}">${escapeHtml(it.label)}</button>`;
+                                    }).join('')}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                content.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">${renderMiniList('errors','Erreurs clés',DISC_ERROR_GROUPS,'text-rose-400','bg-rose-500/20 border-rose-500 text-rose-200')}${renderMiniList('positives','Points positifs clés',DISC_POSITIVE_GROUPS,'text-emerald-400','bg-emerald-500/20 border-emerald-500 text-emerald-200')}</div>`;
+                return;
+            }
+            }
             const choices = [['bien','Bien'],['peu_mieux','Peu mieux faire'],['nimporte_quoi',"J'ai fait n'importe quoi"]];
             content.innerHTML = `
                 <div class="space-y-3">
@@ -2498,6 +2539,96 @@
                         <button type="button" onclick="toggleReviewCheck('execution','tooManyTrades')" class="px-3.5 py-2.5 rounded-xl border text-xs font-black flex items-center justify-between transition ${r.execution.tooManyTrades ? 'bg-amber-500/15 border-amber-500/50 text-amber-200' : 'bg-dark-900 border-neutral-800 text-neutral-400 hover:text-white'}"><span>Trop de trades pour juger ?</span><span class="w-4 h-4 rounded border flex items-center justify-center text-[10px] ${r.execution.tooManyTrades ? 'bg-amber-500 border-amber-500 text-black' : 'border-neutral-600 text-transparent'}">✓</span></button>
                     </div>
                 </div>`;
+        }
+
+
+        function renderWeekSummaryPanel() {
+            const panel = document.getElementById('discWeekSummaryPanel');
+            if (!panel) return;
+            const dateKey = getActiveDisciplineDateKey();
+            const weekKeys = getTradingWeekDateKeys(dateKey);
+            const dayNames = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi'];
+
+            const labelMap = {};
+            DISC_ERROR_GROUPS.concat(DISC_POSITIVE_GROUPS).forEach(g => g.items.forEach(i => { labelMap[i.id] = i.label; }));
+
+            let weekErrTotal = 0, weekPosTotal = 0;
+            const cardsHTML = weekKeys.map((dk, dIdx) => {
+                const sessions = getNormalizedDaySessions(dk);
+                const reviews = getNormalizedDayReviews(dk);
+
+                const sessCards = DISC_SESSION_KEYS.map(sk => {
+                    const s = sessions[sk];
+                    const r = reviews[sk] || createEmptyReviewObj();
+                    const eCnt = s.errors.length;
+                    const pCnt = s.positives.length;
+                    weekErrTotal += eCnt;
+                    weekPosTotal += pCnt;
+
+                    const needsAttention = eCnt > pCnt || r.execution?.tilted || r.execution?.tooManyTrades;
+                    const cardKey = `${dk}_${sk}`;
+                    const isOpen = expandedWeekMicroCards.has(cardKey);
+
+                    const verdictBadge = (eCnt === 0 && pCnt === 0)
+                        ? `<span class="text-[10px] font-bold text-neutral-600">Vide</span>`
+                        : (needsAttention
+                            ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-rose-500/20 text-rose-300 border border-rose-500/40">Attention</span>`
+                            : `<span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">OK</span>`);
+
+                    const topErrs = s.errors.slice(0, 2).map(id => labelMap[id] || id).join(', ');
+                    const topPos = s.positives.slice(0, 2).map(id => labelMap[id] || id).join(', ');
+                    const grade = r.orbIb?.setupGrade ? `Setup ${r.orbIb.setupGrade}` : '';
+                    const entryQ = r.execution?.entryQuality ? `Entrée: ${r.execution.entryQuality}` : '';
+
+                    return `
+                        <div class="bg-dark-900 border ${needsAttention && (eCnt || pCnt) ? 'border-rose-500/35' : 'border-neutral-800'} rounded-xl p-2.5 space-y-1.5">
+                            <div class="flex items-center justify-between gap-1">
+                                <button type="button" onclick="toggleWeekMicroCard('${cardKey}')" class="text-left flex items-center gap-1.5">
+                                    <span class="text-xs font-black text-gold-400">${sk}</span>
+                                    <span class="text-[10px] font-black tabular-nums text-rose-400">${eCnt}E</span>
+                                    <span class="text-[10px] font-black tabular-nums text-emerald-400">${pCnt}P</span>
+                                </button>
+                                <div class="flex items-center gap-1.5">
+                                    ${verdictBadge}
+                                    <button type="button" onclick="jumpToDaySession('${dk}','${sk}')" title="Ouvrir la fiche" class="text-[10px] font-black text-sky-300 hover:underline">Ouvrir</button>
+                                </div>
+                            </div>
+                            <p class="text-[10px] text-neutral-400 truncate">${[grade, entryQ, topErrs ? 'Err: ' + topErrs : '', topPos ? '+: ' + topPos : ''].filter(Boolean).join(' • ') || 'Aucune note'}</p>
+                            ${isOpen ? `
+                                <div class="pt-1.5 border-t border-neutral-800/80 text-[10px] text-neutral-300 space-y-1">
+                                    ${r.contextComment ? `<p><strong class="text-gold-300">Contexte:</strong> ${escapeHtml(r.contextComment)}</p>` : ''}
+                                    ${s.errors.length ? `<p><strong class="text-rose-300">Erreurs:</strong> ${escapeHtml(s.errors.map(id => labelMap[id] || id).join(', '))}</p>` : ''}
+                                    ${s.positives.length ? `<p><strong class="text-emerald-300">Positifs:</strong> ${escapeHtml(s.positives.map(id => labelMap[id] || id).join(', '))}</p>` : ''}
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="bg-dark-800/60 border border-neutral-800 rounded-2xl p-3 space-y-2">
+                        <div class="flex items-center justify-between border-b border-neutral-800 pb-1.5">
+                            <span class="text-xs font-black text-white uppercase">${dayNames[dIdx]}</span>
+                            <span class="text-[10px] font-bold text-neutral-500 tabular-nums">${dk.slice(8, 10)}/${dk.slice(5, 7)}</span>
+                        </div>
+                        <div class="space-y-2">${sessCards}</div>
+                    </div>
+                `;
+            }).join('');
+
+            panel.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-800 pb-3">
+                    <div>
+                        <p class="text-[10px] font-black uppercase tracking-widest text-gold-400">Vue 3e personne • Semaine</p>
+                        <h3 class="text-base font-black text-white">Total semaine (Lun–Ven • S1–S4)</h3>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs font-black tabular-nums">
+                        <span class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30">${weekErrTotal} Erreurs</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${weekPosTotal} Positifs</span>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">${cardsHTML}</div>
+            `;
         }
 
         function renderDisciplineView() {
@@ -2728,7 +2859,31 @@
                 `;
             };
 
+            const totalBtn = document.getElementById('discTotalWeekBtn');
+            if (totalBtn) {
+                totalBtn.className = disciplineWeekSummaryMode
+                    ? "px-3 py-2 rounded-xl border text-xs font-black uppercase tracking-wider transition flex items-center gap-1.5 shrink-0 bg-gold-500 text-black border-gold-500 shadow-[0_0_12px_rgba(212,175,55,0.25)]"
+                    : "px-3 py-2 rounded-xl border text-xs font-black uppercase tracking-wider transition flex items-center gap-1.5 shrink-0 bg-dark-800 border-neutral-800 text-neutral-400 hover:border-gold-500/60 hover:text-gold-300";
+            }
+
+            const summaryPanel = document.getElementById('discWeekSummaryPanel');
+            const reviewBox = document.querySelector('#routine-subview-disc .bg-dark-800\/40.border-neutral-800.rounded-2xl');
             const gridEl = document.getElementById('discTwoColGrid');
+
+            if (disciplineWeekSummaryMode) {
+                if (summaryPanel) {
+                    summaryPanel.classList.remove('hidden');
+                    renderWeekSummaryPanel();
+                }
+                if (reviewBox) reviewBox.classList.add('hidden');
+                if (gridEl) gridEl.classList.add('hidden');
+                return;
+            } else {
+                if (summaryPanel) summaryPanel.classList.add('hidden');
+                if (reviewBox) reviewBox.classList.remove('hidden');
+                if (gridEl) gridEl.classList.remove('hidden');
+            }
+
             gridEl.innerHTML =
                 renderColumnHTML(
                     'errors',
