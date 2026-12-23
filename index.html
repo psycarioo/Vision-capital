@@ -471,14 +471,14 @@
                         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-800 pb-3">
                             <div class="flex items-center gap-2 flex-wrap">
                                 
-                                <button type="button" data-review-tab="errpos" onclick="switchReviewTab('errpos')" class="review-tab-btn px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider border border-gold-500 bg-gold-500/15 text-gold-400 transition">
-                                    Erreurs / +
+                                <button type="button" data-review-tab="orbib" onclick="switchReviewTab('orbib')" class="review-tab-btn px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider border border-gold-500 bg-gold-500/15 text-gold-400 transition">
+                                    ORB / IB
                                 </button>
                                 <button type="button" data-review-tab="context" onclick="switchReviewTab('context')" class="review-tab-btn px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider border border-neutral-800 bg-dark-900 text-neutral-400 hover:text-white transition">
                                     Contexte
                                 </button>
-                                <button type="button" data-review-tab="orbib" onclick="switchReviewTab('orbib')" class="review-tab-btn px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider border border-neutral-800 bg-dark-900 text-neutral-400 hover:text-white transition">
-                                    ORB / IB
+                                <button type="button" data-review-tab="errpos" onclick="switchReviewTab('errpos')" class="review-tab-btn px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider border border-neutral-800 bg-dark-900 text-neutral-400 hover:text-white transition">
+                                    Erreurs / +
                                 </button>
                                 <button type="button" data-review-tab="construction" onclick="switchReviewTab('construction')" class="review-tab-btn px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider border border-neutral-800 bg-dark-900 text-neutral-400 hover:text-white transition">
                                     Construction
@@ -2349,7 +2349,7 @@
         }
 
 
-        let activeReviewTab = 'errpos';
+        let activeReviewTab = 'orbib';
         let disciplineWeekSummaryMode = false;
         let expandedWeekMicroCards = new Set();
 
@@ -2408,13 +2408,15 @@
                     construction: {
                         m5: {
                             vwapReject: Boolean(r.construction?.m5?.vwapReject),
-                            gap: Boolean(r.construction?.m5?.gap),
+                            vwapSession: Boolean(r.construction?.m5?.vwapSession),
+                            poc: Boolean(r.construction?.m5?.poc),
+                            bag: Boolean(r.construction?.m5?.bag ?? r.construction?.m5?.gap),
                             body: Boolean(r.construction?.m5?.body),
                             reaction: Boolean(r.construction?.m5?.reaction)
                         },
                         m1: {
                             fvg: Boolean(r.construction?.m1?.fvg),
-                            gap: Boolean(r.construction?.m1?.gap),
+                            bag: Boolean(r.construction?.m1?.bag ?? r.construction?.m1?.gap),
                             orderflow: Boolean(r.construction?.m1?.orderflow),
                             force: Boolean(r.construction?.m1?.force)
                         },
@@ -2533,7 +2535,7 @@
                             }).join('')}
                         </div>
                     </div>`;
-                content.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-3 gap-3">${renderBox('M5','m5',[['vwapReject','Rejet VWAP'],['gap','Gap'],['body','Corps'],['reaction','Réaction']])}${renderBox('M1','m1',[['fvg','FVG'],['gap','Gap'],['orderflow','Order flow'],['force','Force']])}${renderBox('S15','s15',[['orderflow','Order flow'],['reaction','Réaction'],['force','Force']])}</div>`;
+                content.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-3 gap-3">${renderBox('M5','m5',[['vwapReject','Rejet VWAP'],['vwapSession','VWAP session'],['poc','POC'],['bag','BAG'],['body','Corps'],['reaction','Réaction']])}${renderBox('M1','m1',[['fvg','FVG'],['bag','BAG'],['orderflow','Order flow'],['force','Force']])}${renderBox('S15','s15',[['orderflow','Order flow'],['reaction','Réaction'],['force','Force']])}</div>`;
                 return;
             }
             if (activeReviewTab === 'errpos') {
@@ -2590,18 +2592,17 @@
                 `;
                 return;
             }
-            const choices = [['bien','Bien'],['peu_mieux','Peu mieux faire'],['nimporte_quoi',"J'ai fait n'importe quoi"]];
+            const choices = [
+                ['parfait', 'Parfait', 'bg-emerald-500 border-emerald-400 text-black shadow-[0_0_12px_rgba(16,185,129,0.45)]', 'bg-emerald-950/60 border-emerald-500/60 text-emerald-300 hover:bg-emerald-900/60'],
+                ['bon', 'Bon', 'bg-emerald-500/25 border-emerald-400 text-emerald-200', 'bg-dark-900 border-neutral-800 text-neutral-400 hover:text-white'],
+                ['peu_mieux', 'Peut mieux faire', 'bg-orange-500/25 border-orange-400 text-orange-200', 'bg-orange-950/50 border-orange-500/50 text-orange-300 hover:bg-orange-900/50'],
+                ['nimporte_quoi', "J'ai fait n'importe quoi", 'bg-red-600 border-red-400 text-white shadow-[0_0_12px_rgba(239,68,68,0.45)]', 'bg-red-950/60 border-red-500/60 text-red-300 hover:bg-red-900/60']
+            ];
             content.innerHTML = `
-                <div class="space-y-3">
-                    <div class="space-y-1.5">
-                        <label class="block text-[11px] font-black uppercase tracking-wider text-emerald-300">Comment je suis rentré ?</label>
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                            ${choices.map(([val, lbl]) => `<button type="button" onclick="updateReviewField('entryQuality','${val}');renderReviewCard();" class="px-3 py-2.5 rounded-xl border text-xs font-black transition ${r.execution.entryQuality === val ? 'bg-emerald-500/20 border-emerald-500 text-emerald-200' : 'bg-dark-900 border-neutral-800 text-neutral-400 hover:text-white'}">${lbl}</button>`).join('')}
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <button type="button" onclick="toggleReviewCheck('execution','tilted')" class="px-3.5 py-2.5 rounded-xl border text-xs font-black flex items-center justify-between transition ${r.execution.tilted ? 'bg-rose-500/15 border-rose-500/50 text-rose-200' : 'bg-dark-900 border-neutral-800 text-neutral-400 hover:text-white'}"><span>Est-ce que j'ai tilt ?</span><span class="w-4 h-4 rounded border flex items-center justify-center text-[10px] ${r.execution.tilted ? 'bg-rose-500 border-rose-500 text-black' : 'border-neutral-600 text-transparent'}">✓</span></button>
-                        <button type="button" onclick="toggleReviewCheck('execution','tooManyTrades')" class="px-3.5 py-2.5 rounded-xl border text-xs font-black flex items-center justify-between transition ${r.execution.tooManyTrades ? 'bg-amber-500/15 border-amber-500/50 text-amber-200' : 'bg-dark-900 border-neutral-800 text-neutral-400 hover:text-white'}"><span>Trop de trades pour juger ?</span><span class="w-4 h-4 rounded border flex items-center justify-center text-[10px] ${r.execution.tooManyTrades ? 'bg-amber-500 border-amber-500 text-black' : 'border-neutral-600 text-transparent'}">✓</span></button>
+                <div class="space-y-2">
+                    <label class="block text-[11px] font-black uppercase tracking-wider text-emerald-300">Qualité du trade (exécution)</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                        ${choices.map(([val, lbl, activeCls, idleCls]) => `<button type="button" onclick="updateReviewField('entryQuality','${val}');renderReviewCard();" class="px-3 py-2.5 rounded-xl border text-xs font-black transition ${r.execution.entryQuality === val ? activeCls : idleCls}">${lbl}</button>`).join('')}
                     </div>
                 </div>`;
         }
