@@ -408,22 +408,22 @@
             <div class="bg-dark-900 border border-sky-500/35 rounded-2xl px-5 py-4 shadow-lg flex flex-wrap justify-between items-center gap-4">
                 <div class="flex items-center gap-4 flex-wrap">
                     <div>
-                        <p class="text-[10px] uppercase text-sky-400 font-extrabold tracking-wider">Simulation Risque & Copie</p>
-                        <p class="text-lg font-black text-white">Mes Comptes 2 <span class="text-xs font-bold text-neutral-400">(bac à sable isolé)</span></p>
+                        <p class="text-[10px] uppercase text-sky-400 font-extrabold tracking-wider">Calculateur de risque v6 (vierge)</p>
+                        <p class="text-lg font-black text-white">Mes Comptes 2</p>
                     </div>
                     <div class="h-7 w-px bg-neutral-800"></div>
                     <div class="flex items-center gap-2">
-                        <label class="text-[10px] uppercase text-neutral-400 font-extrabold">Phi (φ)</label>
+                        <label class="text-[10px] uppercase text-neutral-400 font-extrabold">Part coussin (φ)</label>
                         <input type="number" step="0.01" min="0.05" max="0.80" id="v2PhiInput" value="0.25" onchange="setV2Phi(this.value)" class="w-20 px-2.5 py-1.5 text-xs font-black tabular-nums text-sky-300">
                     </div>
                     <div class="flex items-center gap-2">
-                        <label class="text-[10px] uppercase text-neutral-400 font-extrabold">Groupe</label>
+                        <label class="text-[10px] uppercase text-neutral-400 font-extrabold">Groupe copie</label>
                         <select id="v2GroupFilter" onchange="renderAccounts2()" class="discreet-select">
                             <option value="ALL">Tous</option>
                         </select>
                     </div>
                     <div class="flex items-center gap-2">
-                        <label class="text-[10px] uppercase text-neutral-400 font-extrabold">Contrats Leader</label>
+                        <label class="text-[10px] uppercase text-neutral-400 font-extrabold">Contrats leader</label>
                         <select id="v2LeaderContracts" onchange="renderAccounts2()" class="discreet-select">
                             <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
                             <option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option>
@@ -432,26 +432,26 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2 flex-wrap">
-                    <button type="button" onclick="syncAccounts2FromAccounts(true)" class="bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 text-xs font-black uppercase px-3.5 py-2 rounded-xl transition">
-                        <i class="fa-solid fa-clone mr-1"></i>Copier Mes Comptes
-                    </button>
                     <button type="button" onclick="addAccount2Row()" class="bg-gold-500 hover:bg-gold-600 text-black text-xs font-black uppercase px-3.5 py-2 rounded-xl transition">
                         <i class="fa-solid fa-plus mr-1"></i>Ligne
                     </button>
-                    <button type="button" onclick="toggleV2SubDrawer('rules')" class="bg-neutral-800 hover:bg-neutral-700 text-neutral-200 border border-neutral-700 text-xs font-black uppercase px-3 py-2 rounded-xl transition">
-                        Règles
-                    </button>
-                    <button type="button" onclick="toggleV2SubDrawer('tradecopia')" class="bg-neutral-800 hover:bg-neutral-700 text-emerald-300 border border-emerald-500/30 text-xs font-black uppercase px-3 py-2 rounded-xl transition">
-                        Tradecopia
+                    <button type="button" onclick="resetV2Workbook()" class="bg-neutral-800 hover:bg-neutral-700 text-rose-300 border border-rose-500/30 text-xs font-black uppercase px-3 py-2 rounded-xl transition">
+                        Vider
                     </button>
                 </div>
             </div>
 
-            <div id="v2SubDrawerPanel" class="card p-4 bg-dark-900 border-neutral-800 hidden space-y-3"></div>
+            <div class="flex items-center gap-2 flex-wrap">
+                <button type="button" data-v2-tab="calculator" onclick="switchV2Tab('calculator')" class="v2-subtab-btn px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider border border-sky-500 bg-sky-500/15 text-sky-300 transition">Calculateur</button>
+                <button type="button" data-v2-tab="rules" onclick="switchV2Tab('rules')" class="v2-subtab-btn px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider border border-neutral-800 bg-dark-900 text-neutral-400 hover:text-white transition">Règles (éditables)</button>
+                <button type="button" data-v2-tab="tradecopia" onclick="switchV2Tab('tradecopia')" class="v2-subtab-btn px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider border border-neutral-800 bg-dark-900 text-neutral-400 hover:text-white transition">Tradecopia</button>
+                <button type="button" data-v2-tab="products" onclick="switchV2Tab('products')" class="v2-subtab-btn px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider border border-neutral-800 bg-dark-900 text-neutral-400 hover:text-white transition">Produits</button>
+                <button type="button" data-v2-tab="tuto" onclick="switchV2Tab('tuto')" class="v2-subtab-btn px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider border border-neutral-800 bg-dark-900 text-neutral-400 hover:text-white transition">Tuto</button>
+            </div>
 
-            <div class="card bg-dark-900 border-neutral-800 overflow-hidden">
+            <div id="v2-panel-calculator" class="card bg-dark-900 border-neutral-800 overflow-hidden">
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse min-w-[1120px] text-xs">
+                    <table class="w-full text-left border-collapse min-w-[1160px] text-xs">
                         <thead>
                             <tr class="bg-black/70 border-b border-neutral-800 text-[10px] font-black uppercase tracking-wider text-neutral-400">
                                 <th class="py-3 px-3">Compte</th>
@@ -477,6 +477,43 @@
                         <tbody id="v2CalculatorBody" class="divide-y divide-neutral-800/70"></tbody>
                     </table>
                 </div>
+            </div>
+
+            <div id="v2-panel-rules" class="card bg-dark-900 border-neutral-800 p-4 hidden space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-800 pb-2">
+                    <div>
+                        <h3 class="text-xs font-black uppercase tracking-wider text-gold-400">Règles de chaque compte (éditables)</h3>
+                        <p class="text-[11px] text-neutral-400">Modifie directement le copieur, départ, objectif, consistency, DLL, plafond ou minimum. Clique sur Reset pour revenir au produit.</p>
+                    </div>
+                </div>
+                <div id="v2RulesPanel" class="overflow-x-auto"></div>
+            </div>
+
+            <div id="v2-panel-tradecopia" class="card bg-dark-900 border-neutral-800 p-4 hidden space-y-3">
+                <div class="border-b border-neutral-800 pb-2">
+                    <h3 class="text-xs font-black uppercase tracking-wider text-emerald-300">Matrice Tradecopia (1 à 15 contrats leader)</h3>
+                    <p class="text-[11px] text-neutral-400">Multiplicateur à saisir sur chaque suiveur Tradecopia en statut TRADER. « retirer » = même 1 contrat dépasse le risque du suiveur.</p>
+                </div>
+                <div id="v2TradecopiaPanel" class="overflow-x-auto"></div>
+            </div>
+
+            <div id="v2-panel-products" class="card bg-dark-900 border-neutral-800 p-4 hidden space-y-3">
+                <div class="border-b border-neutral-800 pb-2">
+                    <h3 class="text-xs font-black uppercase tracking-wider text-sky-300">Catalogue Produits (référence v6)</h3>
+                </div>
+                <div id="v2ProductsPanel" class="overflow-x-auto"></div>
+            </div>
+
+            <div id="v2-panel-tuto" class="card bg-dark-900 border-neutral-800 p-5 hidden space-y-4 text-xs text-neutral-300">
+                <div class="border-b border-neutral-800 pb-2">
+                    <h3 class="text-sm font-black uppercase tracking-wider text-gold-400">Guide rapide — Calculateur de risque v6</h3>
+                </div>
+                <ul class="space-y-2 leading-relaxed">
+                    <li><strong class="text-white">Coussin :</strong> Solde actuel − Niveau de liquidation.</li>
+                    <li><strong class="text-white">Risque à saisir :</strong> min(Plafond produit/phase, φ × Coussin, 80 % × (DLL + P&L du jour)).</li>
+                    <li><strong class="text-white">Leader :</strong> Compte du groupe de copie ayant le risque autorisé le plus bas.</li>
+                    <li><strong class="text-white">Règles :</strong> Chaque ligne peut être surchargée dans l'onglet <em>Règles (éditables)</em> (utile pour « Autre » ou règles perso).</li>
+                </ul>
             </div>
         </div>
 
@@ -549,20 +586,11 @@
                         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-800 pb-3">
                             <div class="flex items-center gap-2 flex-wrap">
                                 
-                                <button type="button" data-review-tab="orbib" onclick="switchReviewTab('orbib')" class="review-tab-btn px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider border border-gold-500 bg-gold-500/15 text-gold-400 transition">
-                                    ORB / IB
-                                </button>
-                                <button type="button" data-review-tab="context" onclick="switchReviewTab('context')" class="review-tab-btn px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider border border-neutral-800 bg-dark-900 text-neutral-400 hover:text-white transition">
-                                    Contexte
+                                <button type="button" data-review-tab="context" onclick="switchReviewTab('context')" class="review-tab-btn px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider border border-gold-500 bg-gold-500/15 text-gold-400 transition">
+                                    Analyse
                                 </button>
                                 <button type="button" data-review-tab="errpos" onclick="switchReviewTab('errpos')" class="review-tab-btn px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider border border-neutral-800 bg-dark-900 text-neutral-400 hover:text-white transition">
                                     Erreurs / +
-                                </button>
-                                <button type="button" data-review-tab="construction" onclick="switchReviewTab('construction')" class="review-tab-btn px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider border border-neutral-800 bg-dark-900 text-neutral-400 hover:text-white transition">
-                                    Construction
-                                </button>
-                                <button type="button" data-review-tab="execution" onclick="switchReviewTab('execution')" class="review-tab-btn px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider border border-neutral-800 bg-dark-900 text-neutral-400 hover:text-white transition">
-                                    Exécution
                                 </button>
                             </div>
                             <span id="reviewActiveSessionBadge" class="text-[11px] font-black text-neutral-400 tabular-nums">Session : S1</span>
@@ -1817,7 +1845,8 @@
                     { id: 'greed', label: 'Gourmandise' },
                     { id: 'focus_pnl', label: 'Focus PnL' },
                     { id: 'not_focused_enough', label: 'Manque focus' },
-                    { id: 'plan_broken', label: 'Non-respect du plan' }
+                    { id: 'plan_broken', label: 'Non-respect du plan' },
+                    { id: 'sl_moved', label: 'SL bougé' }
                 ]
             },
             {
@@ -1896,6 +1925,7 @@
                 remedy: "Éliminer l'improvisation, oser exécuter les signaux valides et suivre les règles de la stratégie définie.",
                 errors: [
                     { id: 'plan_broken', label: 'Non-respect du plan', w: 1.2 },
+                    { id: 'sl_moved', label: 'SL bougé', w: 1.25 },
                     { id: 'focus_discretionary', label: 'Focus discrétionnaire', w: 1.05 },
                     { id: 'not_daring', label: 'Ne pas oser', w: 1.05 }
                 ]
@@ -2339,6 +2369,7 @@
             focus_discretionary: 'Focus discrétionnaire',
             not_focused_enough: 'Pas assez concentré',
             plan_broken: 'Non-respect du plan',
+            sl_moved: 'SL bougé',
             overtrading: 'Overtrading',
             bad_sizing: 'Non-respect du sizing',
             early_entry: 'Entrée anticipée',
@@ -2397,6 +2428,10 @@
             plan_broken: {
                 antidote: "Réalignement strict sur le plan écrit",
                 action: "Refuser tout trade hors setup même si le mouvement semble évident."
+            },
+            sl_moved: {
+                antidote: "Verrouiller le SL initial dès l'entrée et interdire l'éloignement",
+                action: "Si le prix approche du SL, accepter la perte prévue ou couper la position au marché au lieu d'élargir."
             },
             overtrading: {
                 antidote: "Plafonner le volume de trades par session",
@@ -2512,7 +2547,7 @@
         }
 
 
-        let activeReviewTab = 'orbib';
+        let activeReviewTab = 'context';
         let disciplineWeekSummaryMode = false;
         let expandedWeekMicroCards = new Set();
 
@@ -2538,7 +2573,7 @@
         }
 
         function switchReviewTab(tabName) {
-            activeReviewTab = ['context', 'orbib', 'construction', 'execution', 'errpos'].includes(tabName) ? tabName : 'context';
+            activeReviewTab = ['context', 'errpos'].includes(tabName) ? tabName : 'context';
             renderReviewCard();
         }
         function createEmptyReviewObj() {
@@ -2660,7 +2695,7 @@
             const content = document.getElementById('reviewTabContent');
             if (!content) return;
             if (activeReviewTab === 'context') {
-                content.innerHTML = `<div class="space-y-2"><label class="block text-xs font-black uppercase tracking-wider text-neutral-300">Contexte (${escapeHtml(label)})</label><textarea rows="4" placeholder="Note de contexte..." oninput="updateReviewField('contextComment', this.value)" class="w-full px-3.5 py-2.5 text-sm font-semibold text-white resize-none">${escapeHtml(r.contextComment)}</textarea></div>`;
+                content.innerHTML = `<div class="space-y-2"><label class="block text-xs font-black uppercase tracking-wider text-neutral-300">Analyse (${escapeHtml(label)})</label><textarea rows="4" placeholder="Note d'analyse..." oninput="updateReviewField('contextComment', this.value)" class="w-full px-3.5 py-2.5 text-sm font-semibold text-white resize-none">${escapeHtml(r.contextComment)}</textarea></div>`;
                 return;
             }
             if (activeReviewTab === 'orbib') {
@@ -6241,85 +6276,32 @@
         // MOTEUR MES COMPTES 2 (CALCULATEUR RISQUE & COPIE V6)
         // ==========================================
         const V2_PRODUCTS = [{"name": "Horizon 10K Classic", "startBalance": 10000.0, "targetProfit": 1000.0, "drawdown": 500.0, "dllEval": 285.0, "dllFunded": 285.0, "consistency": 0.0, "capEval": 175.0, "capFunded": 150.0, "capAfterPayout": 270.0, "minRisk": 2.0, "copier": "Copie décimale"}, {"name": "Horizon 10K Classic sans DLL", "startBalance": 10000.0, "targetProfit": 1000.0, "drawdown": 500.0, "dllEval": 0.0, "dllFunded": 0.0, "consistency": 0.0, "capEval": 100.0, "capFunded": 150.0, "capAfterPayout": 270.0, "minRisk": 2.0, "copier": "Copie décimale"}, {"name": "Horizon 10K Pro", "startBalance": 10000.0, "targetProfit": 900.0, "drawdown": 300.0, "dllEval": 0.0, "dllFunded": 0.0, "consistency": 0.0, "capEval": 75.0, "capFunded": 90.0, "capAfterPayout": 162.0, "minRisk": 2.0, "copier": "Copie décimale"}, {"name": "Horizon 5K Classic", "startBalance": 5000.0, "targetProfit": 500.0, "drawdown": 250.0, "dllEval": 142.5, "dllFunded": 142.5, "consistency": 0.0, "capEval": 88.0, "capFunded": 75.0, "capAfterPayout": 135.0, "minRisk": 2.0, "copier": "Copie décimale"}, {"name": "Horizon 5K Pro", "startBalance": 5000.0, "targetProfit": 450.0, "drawdown": 150.0, "dllEval": 0.0, "dllFunded": 0.0, "consistency": 0.0, "capEval": 38.0, "capFunded": 45.0, "capAfterPayout": 81.0, "minRisk": 2.0, "copier": "Copie décimale"}, {"name": "Lucid Flex 25K", "startBalance": 25000.0, "targetProfit": 1250.0, "drawdown": 1000.0, "dllEval": 600.0, "dllFunded": 600.0, "consistency": 0.4, "capEval": 250.0, "capFunded": 300.0, "capAfterPayout": 300.0, "minRisk": 30.0, "copier": "Tradecopia"}, {"name": "Lucid Flex 50K", "startBalance": 50000.0, "targetProfit": 3000.0, "drawdown": 2000.0, "dllEval": 1200.0, "dllFunded": 1200.0, "consistency": 0.4, "capEval": 600.0, "capFunded": 600.0, "capAfterPayout": 600.0, "minRisk": 30.0, "copier": "Tradecopia"}, {"name": "Lucid Flex 100K", "startBalance": 100000.0, "targetProfit": 6000.0, "drawdown": 3000.0, "dllEval": 1800.0, "dllFunded": 1800.0, "consistency": 0.4, "capEval": 1050.0, "capFunded": 750.0, "capAfterPayout": 750.0, "minRisk": 30.0, "copier": "Tradecopia"}, {"name": "Lucid Flex 150K", "startBalance": 150000.0, "targetProfit": 9000.0, "drawdown": 4500.0, "dllEval": 2700.0, "dllFunded": 2700.0, "consistency": 0.4, "capEval": 1575.0, "capFunded": 900.0, "capAfterPayout": 900.0, "minRisk": 30.0, "copier": "Tradecopia"}, {"name": "Lucid Flex 50K sans DLL", "startBalance": 50000.0, "targetProfit": 3000.0, "drawdown": 2000.0, "dllEval": 0.0, "dllFunded": 0.0, "consistency": 0.4, "capEval": 700.0, "capFunded": 500.0, "capAfterPayout": 500.0, "minRisk": 30.0, "copier": "Tradecopia"}, {"name": "Lucid Pro 50K", "startBalance": 50000.0, "targetProfit": 3000.0, "drawdown": 2000.0, "dllEval": 1200.0, "dllFunded": 1200.0, "consistency": 0.0, "capEval": 1400.0, "capFunded": 600.0, "capAfterPayout": 600.0, "minRisk": 30.0, "copier": "Tradecopia"}, {"name": "Tradeify Select 25K Flex", "startBalance": 25000.0, "targetProfit": 1500.0, "drawdown": 1000.0, "dllEval": 0.0, "dllFunded": 0.0, "consistency": 0.4, "capEval": 300.0, "capFunded": 300.0, "capAfterPayout": 300.0, "minRisk": 30.0, "copier": "Tradecopia"}, {"name": "Tradeify Select 50K Flex", "startBalance": 50000.0, "targetProfit": 3000.0, "drawdown": 2000.0, "dllEval": 0.0, "dllFunded": 0.0, "consistency": 0.4, "capEval": 600.0, "capFunded": 600.0, "capAfterPayout": 600.0, "minRisk": 30.0, "copier": "Tradecopia"}, {"name": "Tradeify Select 100K Flex", "startBalance": 100000.0, "targetProfit": 6000.0, "drawdown": 3000.0, "dllEval": 0.0, "dllFunded": 0.0, "consistency": 0.4, "capEval": 1050.0, "capFunded": 900.0, "capAfterPayout": 900.0, "minRisk": 30.0, "copier": "Tradecopia"}, {"name": "Tradeify Select 150K Flex", "startBalance": 150000.0, "targetProfit": 9000.0, "drawdown": 4500.0, "dllEval": 0.0, "dllFunded": 0.0, "consistency": 0.4, "capEval": 1575.0, "capFunded": 1125.0, "capAfterPayout": 1125.0, "minRisk": 30.0, "copier": "Tradecopia"}, {"name": "Tradeify Select 50K Daily", "startBalance": 50000.0, "targetProfit": 3000.0, "drawdown": 2000.0, "dllEval": 0.0, "dllFunded": 1000.0, "consistency": 0.4, "capEval": 700.0, "capFunded": 800.0, "capAfterPayout": 800.0, "minRisk": 30.0, "copier": "Tradecopia"}, {"name": "Tradeify Select 25K Daily", "startBalance": 25000.0, "targetProfit": 1500.0, "drawdown": 1000.0, "dllEval": 0.0, "dllFunded": 500.0, "consistency": 0.4, "capEval": 300.0, "capFunded": 400.0, "capAfterPayout": 400.0, "minRisk": 30.0, "copier": "Tradecopia"}, {"name": "Tradeify Growth 25K", "startBalance": 25000.0, "targetProfit": 1500.0, "drawdown": 1000.0, "dllEval": 600.0, "dllFunded": 0.0, "consistency": 0.0, "capEval": 450.0, "capFunded": 300.0, "capAfterPayout": 300.0, "minRisk": 30.0, "copier": "Tradecopia"}, {"name": "Tradeify Growth 50K", "startBalance": 50000.0, "targetProfit": 3000.0, "drawdown": 2000.0, "dllEval": 1250.0, "dllFunded": 0.0, "consistency": 0.0, "capEval": 900.0, "capFunded": 500.0, "capAfterPayout": 500.0, "minRisk": 30.0, "copier": "Tradecopia"}, {"name": "Tradeify Perps 5K consistency 50 %, sans add-on", "startBalance": 5000.0, "targetProfit": 500.0, "drawdown": 250.0, "dllEval": 150.0, "dllFunded": 150.0, "consistency": 0.5, "capEval": 37.5, "capFunded": 75.0, "capAfterPayout": 135.0, "minRisk": 2.0, "copier": "Copie décimale"}, {"name": "Tradeify Perps 5K consistency 50 %, avec add-on", "startBalance": 5000.0, "targetProfit": 500.0, "drawdown": 250.0, "dllEval": 150.0, "dllFunded": 150.0, "consistency": 0.5, "capEval": 50.0, "capFunded": 75.0, "capAfterPayout": 135.0, "minRisk": 2.0, "copier": "Copie décimale"}, {"name": "Tradeify Perps 5K sans consistency, sans add-on", "startBalance": 5000.0, "targetProfit": 500.0, "drawdown": 250.0, "dllEval": 150.0, "dllFunded": 150.0, "consistency": 0.0, "capEval": 37.5, "capFunded": 75.0, "capAfterPayout": 135.0, "minRisk": 2.0, "copier": "Copie décimale"}, {"name": "Tradeify Perps 5K sans consistency, avec add-on", "startBalance": 5000.0, "targetProfit": 500.0, "drawdown": 250.0, "dllEval": 150.0, "dllFunded": 150.0, "consistency": 0.0, "capEval": 50.0, "capFunded": 75.0, "capAfterPayout": 135.0, "minRisk": 2.0, "copier": "Copie décimale"}, {"name": "Tradeify Perps 10K consistency 50 %, sans add-on", "startBalance": 10000.0, "targetProfit": 1000.0, "drawdown": 500.0, "dllEval": 300.0, "dllFunded": 300.0, "consistency": 0.5, "capEval": 75.0, "capFunded": 150.0, "capAfterPayout": 270.0, "minRisk": 2.0, "copier": "Copie décimale"}, {"name": "Tradeify Perps 10K consistency 50 %, avec add-on", "startBalance": 10000.0, "targetProfit": 1000.0, "drawdown": 500.0, "dllEval": 300.0, "dllFunded": 300.0, "consistency": 0.5, "capEval": 100.0, "capFunded": 150.0, "capAfterPayout": 270.0, "minRisk": 2.0, "copier": "Copie décimale"}, {"name": "Tradeify Perps 10K sans consistency, sans add-on", "startBalance": 10000.0, "targetProfit": 1000.0, "drawdown": 500.0, "dllEval": 300.0, "dllFunded": 300.0, "consistency": 0.0, "capEval": 75.0, "capFunded": 150.0, "capAfterPayout": 270.0, "minRisk": 2.0, "copier": "Copie décimale"}, {"name": "Tradeify Perps 10K sans consistency, avec add-on", "startBalance": 10000.0, "targetProfit": 1000.0, "drawdown": 500.0, "dllEval": 300.0, "dllFunded": 300.0, "consistency": 0.0, "capEval": 100.0, "capFunded": 150.0, "capAfterPayout": 270.0, "minRisk": 2.0, "copier": "Copie décimale"}, {"name": "Tradeify Perps 25K consistency 50 %, sans add-on", "startBalance": 25000.0, "targetProfit": 2500.0, "drawdown": 1250.0, "dllEval": 750.0, "dllFunded": 750.0, "consistency": 0.5, "capEval": 187.5, "capFunded": 375.0, "capAfterPayout": 675.0, "minRisk": 2.0, "copier": "Copie décimale"}, {"name": "Tradeify Perps 25K consistency 50 %, avec add-on", "startBalance": 25000.0, "targetProfit": 2500.0, "drawdown": 1250.0, "dllEval": 750.0, "dllFunded": 750.0, "consistency": 0.5, "capEval": 250.0, "capFunded": 375.0, "capAfterPayout": 675.0, "minRisk": 2.0, "copier": "Copie décimale"}, {"name": "Tradeify Perps 25K sans consistency, sans add-on", "startBalance": 25000.0, "targetProfit": 2500.0, "drawdown": 1250.0, "dllEval": 750.0, "dllFunded": 750.0, "consistency": 0.0, "capEval": 187.5, "capFunded": 375.0, "capAfterPayout": 675.0, "minRisk": 2.0, "copier": "Copie décimale"}, {"name": "Tradeify Perps 25K sans consistency, avec add-on", "startBalance": 25000.0, "targetProfit": 2500.0, "drawdown": 1250.0, "dllEval": 750.0, "dllFunded": 750.0, "consistency": 0.0, "capEval": 250.0, "capFunded": 375.0, "capAfterPayout": 675.0, "minRisk": 2.0, "copier": "Copie décimale"}, {"name": "Tradeify Perps 50K consistency 50 %, sans add-on", "startBalance": 50000.0, "targetProfit": 5000.0, "drawdown": 2500.0, "dllEval": 1500.0, "dllFunded": 1500.0, "consistency": 0.5, "capEval": 375.0, "capFunded": 625.0, "capAfterPayout": 1125.0, "minRisk": 2.0, "copier": "Copie décimale"}, {"name": "Tradeify Perps 50K consistency 50 %, avec add-on", "startBalance": 50000.0, "targetProfit": 5000.0, "drawdown": 2500.0, "dllEval": 1500.0, "dllFunded": 1500.0, "consistency": 0.5, "capEval": 500.0, "capFunded": 625.0, "capAfterPayout": 1125.0, "minRisk": 2.0, "copier": "Copie décimale"}, {"name": "Tradeify Perps 50K sans consistency, sans add-on", "startBalance": 50000.0, "targetProfit": 5000.0, "drawdown": 2500.0, "dllEval": 1500.0, "dllFunded": 1500.0, "consistency": 0.0, "capEval": 375.0, "capFunded": 625.0, "capAfterPayout": 1125.0, "minRisk": 2.0, "copier": "Copie décimale"}, {"name": "Tradeify Perps 50K sans consistency, avec add-on", "startBalance": 50000.0, "targetProfit": 5000.0, "drawdown": 2500.0, "dllEval": 1500.0, "dllFunded": 1500.0, "consistency": 0.0, "capEval": 500.0, "capFunded": 625.0, "capAfterPayout": 1125.0, "minRisk": 2.0, "copier": "Copie décimale"}, {"name": "Vest 10K 20/6/80", "startBalance": 10000.0, "targetProfit": 2000.0, "drawdown": 600.0, "dllEval": 0.0, "dllFunded": 0.0, "consistency": 0.0, "capEval": 210.0, "capFunded": 180.0, "capAfterPayout": 324.0, "minRisk": 2.0, "copier": "Copie décimale"}, {"name": "Vest 10K 20/6/70", "startBalance": 10000.0, "targetProfit": 2000.0, "drawdown": 600.0, "dllEval": 0.0, "dllFunded": 0.0, "consistency": 0.0, "capEval": 210.0, "capFunded": 180.0, "capAfterPayout": 324.0, "minRisk": 2.0, "copier": "Copie décimale"}, {"name": "Vest 25K 20/6/70", "startBalance": 25000.0, "targetProfit": 5000.0, "drawdown": 1500.0, "dllEval": 0.0, "dllFunded": 0.0, "consistency": 0.0, "capEval": 525.0, "capFunded": 450.0, "capAfterPayout": 810.0, "minRisk": 2.0, "copier": "Copie décimale"}, {"name": "Vest 25K 20/6/80", "startBalance": 25000.0, "targetProfit": 5000.0, "drawdown": 1500.0, "dllEval": 0.0, "dllFunded": 0.0, "consistency": 0.0, "capEval": 525.0, "capFunded": 450.0, "capAfterPayout": 810.0, "minRisk": 2.0, "copier": "Copie décimale"}, {"name": "Vest 50K 20/6/70", "startBalance": 50000.0, "targetProfit": 10000.0, "drawdown": 3000.0, "dllEval": 0.0, "dllFunded": 0.0, "consistency": 0.0, "capEval": 1050.0, "capFunded": 900.0, "capAfterPayout": 1620.0, "minRisk": 2.0, "copier": "Copie décimale"}, {"name": "Vest 50K 20/6/80", "startBalance": 50000.0, "targetProfit": 10000.0, "drawdown": 3000.0, "dllEval": 0.0, "dllFunded": 0.0, "consistency": 0.0, "capEval": 1050.0, "capFunded": 900.0, "capAfterPayout": 1620.0, "minRisk": 2.0, "copier": "Copie décimale"}, {"name": "Vest 10K 10/6/80", "startBalance": 10000.0, "targetProfit": 1000.0, "drawdown": 600.0, "dllEval": 0.0, "dllFunded": 0.0, "consistency": 0.0, "capEval": 210.0, "capFunded": 180.0, "capAfterPayout": 324.0, "minRisk": 2.0, "copier": "Copie décimale"}, {"name": "Vest 2,5K 10/6/80", "startBalance": 2500.0, "targetProfit": 250.0, "drawdown": 150.0, "dllEval": 0.0, "dllFunded": 0.0, "consistency": 0.0, "capEval": 52.0, "capFunded": 45.0, "capAfterPayout": 81.0, "minRisk": 2.0, "copier": "Copie décimale"}, {"name": "Autre (remplir l'onglet Règles)", "startBalance": 0.0, "targetProfit": 0.0, "drawdown": 0.0, "dllEval": 0.0, "dllFunded": 0.0, "consistency": 0.0, "capEval": 0.0, "capFunded": 0.0, "capAfterPayout": 0.0, "minRisk": 2.0, "copier": "Tradecopia"}];
-        let v2ActiveDrawer = null;
+        let v2ActiveTab = 'calculator';
 
         function ensureAccounts2State() {
             if (!appData.accountsV2 || typeof appData.accountsV2 !== 'object') {
                 appData.accountsV2 = {
                     phi: 0.25,
-                    rows: [],
-                    customRules: {},
-                    seededFromAccounts: false
+                    rows: []
                 };
             }
             if (!Array.isArray(appData.accountsV2.rows)) appData.accountsV2.rows = [];
-            if (!appData.accountsV2.customRules || typeof appData.accountsV2.customRules !== 'object') {
-                appData.accountsV2.customRules = {};
-            }
             if (typeof appData.accountsV2.phi !== 'number' || isNaN(appData.accountsV2.phi)) {
                 appData.accountsV2.phi = 0.25;
             }
         }
 
-        function mapAccountToV2Product(acc) {
-            const size = Number(acc.size) || 50000;
-            const isPerps = /perps/i.test(acc.idName || '');
-            const isTradeify = /tradeify/i.test(acc.idName || '');
-            if (isPerps) {
-                const match = V2_PRODUCTS.find(p => p.name.includes('Perps') && p.startBalance === size);
-                if (match) return match.name;
-            }
-            if (isTradeify) {
-                const match = V2_PRODUCTS.find(p => p.name.includes('Tradeify Select') && p.startBalance === size);
-                if (match) return match.name;
-            }
-            const lucidMatch = V2_PRODUCTS.find(p => p.name.startsWith('Lucid Flex') && p.startBalance === size);
-            if (lucidMatch) return lucidMatch.name;
-            return "Autre (remplir l'onglet Règles)";
+        function syncAccounts2FromAccounts(_force = false) {
+            ensureAccounts2State();
         }
 
-        function syncAccounts2FromAccounts(force = false) {
+        function resetV2Workbook() {
+            if (!confirm('Vider toutes les lignes de Mes Comptes 2 ?')) return;
             ensureAccounts2State();
-            if (!force && appData.accountsV2.seededFromAccounts) return;
-            const groups = getNormalizedGroups();
-            const defaultGroup = groups[0] ? groups[0].id : 'IB';
-            appData.accountsV2.rows = (appData.accounts || []).map(acc => {
-                const metrics = getAccountMetrics(acc);
-                const todayKey = toLocalIsoDate();
-                const todayPnl = (acc.days || [])
-                    .filter(d => (d.dateKey || todayKey) === todayKey)
-                    .reduce((s, d) => s + (Number(d.amount) || 0), 0);
-                const bestDay = (acc.days || []).reduce((m, d) => Math.max(m, Number(d.amount) || 0), 0);
-                const isFundedPhase = (acc.phase === 'Palier1' || acc.phase === 'Palier2' || acc.phase === 'Palier3');
-                const phaseLabel = acc.phase === 'Palier3' ? 'Funded après 1er retrait' : (isFundedPhase ? 'Funded' : 'Évaluation');
-                const prodName = mapAccountToV2Product(acc);
-                const prodObj = V2_PRODUCTS.find(p => p.name === prodName) || V2_PRODUCTS[V2_PRODUCTS.length - 1];
-                return {
-                    id: 'v2_' + acc.idName + '_' + Math.random().toString(36).slice(2, 6),
-                    name: acc.idName,
-                    product: prodName,
-                    phase: phaseLabel,
-                    copyGroup: acc.strategy === defaultGroup ? 'A' : (acc.strategy === 'ORB' ? 'B' : String(acc.strategy || '')),
-                    status: 'Actif',
-                    balance: Number(acc.balance) || Number(acc.size) || 50000,
-                    liquidation: Math.round(metrics.ddThreshold || ((Number(acc.size) || 50000) - 2000)),
-                    pnlToday: todayPnl,
-                    bestDay: bestDay,
-                    ruleOverride: {
-                        copier: prodObj.copier,
-                        startBalance: prodObj.startBalance || Number(acc.size) || 50000,
-                        targetBalance: prodObj.targetProfit > 0 ? (prodObj.startBalance + prodObj.targetProfit) : 0,
-                        consistency: prodObj.consistency,
-                        dll: prodObj.dllEval,
-                        riskCap: prodObj.capEval,
-                        minRisk: prodObj.minRisk
-                    }
-                };
-            });
-            appData.accountsV2.seededFromAccounts = true;
+            appData.accountsV2.rows = [];
             saveData();
             renderAccounts2();
-            if (force) showToast('Mes Comptes copiés vers Mes Comptes 2');
+            showToast('Mes Comptes 2 vidé');
         }
 
         function setV2Phi(val) {
@@ -6332,10 +6314,25 @@
             }
         }
 
+        function switchV2Tab(tabName) {
+            v2ActiveTab = ['calculator', 'rules', 'tradecopia', 'products', 'tuto'].includes(tabName) ? tabName : 'calculator';
+            document.querySelectorAll('.v2-subtab-btn').forEach(btn => {
+                const active = btn.dataset.v2Tab === v2ActiveTab;
+                btn.className = active
+                    ? "v2-subtab-btn px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider border border-sky-500 bg-sky-500/15 text-sky-300 transition"
+                    : "v2-subtab-btn px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider border border-neutral-800 bg-dark-900 text-neutral-400 hover:text-white transition";
+            });
+            ['calculator', 'rules', 'tradecopia', 'products', 'tuto'].forEach(k => {
+                const el = document.getElementById('v2-panel-' + k);
+                if (el) el.classList.toggle('hidden', k !== v2ActiveTab);
+            });
+            renderV2SecondaryPanels();
+        }
+
         function addAccount2Row() {
             ensureAccounts2State();
             appData.accountsV2.rows.push({
-                id: 'v2_' + Date.now(),
+                id: 'v2_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
                 name: 'Compte ' + (appData.accountsV2.rows.length + 1),
                 product: 'Lucid Flex 50K',
                 phase: 'Évaluation',
@@ -6370,8 +6367,8 @@
             if (field === 'product') {
                 const prod = V2_PRODUCTS.find(p => p.name === rawVal);
                 if (prod) {
-                    row.balance = prod.startBalance || row.balance;
-                    row.liquidation = (prod.startBalance || 50000) - (prod.drawdown || 2000);
+                    row.balance = prod.startBalance || 0;
+                    row.liquidation = (prod.startBalance || 0) - (prod.drawdown || 0);
                     row.ruleOverride = null;
                 }
             }
@@ -6384,14 +6381,53 @@
             const ov = row.ruleOverride || {};
             const isEval = row.phase === 'Évaluation';
             const isAfterPayout = row.phase === 'Funded après 1er retrait';
-            const startBalance = ov.startBalance !== undefined ? Number(ov.startBalance) : baseProd.startBalance;
-            const targetBalance = ov.targetBalance !== undefined ? Number(ov.targetBalance) : (isEval && baseProd.targetProfit > 0 ? startBalance + baseProd.targetProfit : 0);
-            const consistency = ov.consistency !== undefined ? Number(ov.consistency) : (isEval ? baseProd.consistency : 0);
-            const dll = ov.dll !== undefined ? Number(ov.dll) : (isEval ? baseProd.dllEval : baseProd.dllFunded);
-            const riskCap = ov.riskCap !== undefined ? Number(ov.riskCap) : (isEval ? baseProd.capEval : (isAfterPayout ? baseProd.capAfterPayout : baseProd.capFunded));
-            const minRisk = ov.minRisk !== undefined ? Number(ov.minRisk) : baseProd.minRisk;
-            const copier = ov.copier || baseProd.copier;
-            return { startBalance, targetBalance, consistency, dll, riskCap, minRisk, copier };
+            const defaultTarget = (isEval && baseProd.targetProfit > 0) ? (baseProd.startBalance + baseProd.targetProfit) : 0;
+            const defaultConsistency = isEval ? baseProd.consistency : 0;
+            const defaultDll = isEval ? baseProd.dllEval : baseProd.dllFunded;
+            const defaultCap = isEval ? baseProd.capEval : (isAfterPayout ? baseProd.capAfterPayout : baseProd.capFunded);
+
+            return {
+                copier: ov.copier !== undefined ? ov.copier : baseProd.copier,
+                startBalance: ov.startBalance !== undefined ? Number(ov.startBalance) : baseProd.startBalance,
+                targetBalance: ov.targetBalance !== undefined ? Number(ov.targetBalance) : defaultTarget,
+                consistency: ov.consistency !== undefined ? Number(ov.consistency) : defaultConsistency,
+                dll: ov.dll !== undefined ? Number(ov.dll) : defaultDll,
+                riskCap: ov.riskCap !== undefined ? Number(ov.riskCap) : defaultCap,
+                minRisk: ov.minRisk !== undefined ? Number(ov.minRisk) : baseProd.minRisk,
+                hasOverride: Boolean(row.ruleOverride && Object.keys(row.ruleOverride).length > 0)
+            };
+        }
+
+        function updateAccount2RuleOverride(rowId, key, rawVal) {
+            ensureAccounts2State();
+            const row = appData.accountsV2.rows.find(r => r.id === rowId);
+            if (!row) return;
+            const current = getV2EffectiveRules(row);
+            if (!row.ruleOverride || typeof row.ruleOverride !== 'object') {
+                row.ruleOverride = {
+                    copier: current.copier,
+                    startBalance: current.startBalance,
+                    targetBalance: current.targetBalance,
+                    consistency: current.consistency,
+                    dll: current.dll,
+                    riskCap: current.riskCap,
+                    minRisk: current.minRisk
+                };
+            }
+            if (key === 'copier') row.ruleOverride.copier = rawVal;
+            else row.ruleOverride[key] = parseFloat(rawVal) || 0;
+            saveData();
+            renderAccounts2();
+        }
+
+        function resetAccount2RuleOverride(rowId) {
+            ensureAccounts2State();
+            const row = appData.accountsV2.rows.find(r => r.id === rowId);
+            if (!row) return;
+            row.ruleOverride = null;
+            saveData();
+            renderAccounts2();
+            showToast('Règles réinitialisées sur le produit');
         }
 
         function computeAccounts2Metrics() {
@@ -6452,76 +6488,109 @@
             return computed;
         }
 
-        function toggleV2SubDrawer(kind) {
-            v2ActiveDrawer = (v2ActiveDrawer === kind) ? null : kind;
-            renderV2SubDrawer();
-        }
-
-        function renderV2SubDrawer() {
-            const panel = document.getElementById('v2SubDrawerPanel');
-            if (!panel) return;
-            if (!v2ActiveDrawer) {
-                panel.classList.add('hidden');
-                panel.innerHTML = '';
-                return;
-            }
-            panel.classList.remove('hidden');
+        function renderV2SecondaryPanels() {
             const computed = computeAccounts2Metrics();
 
-            if (v2ActiveDrawer === 'tradecopia') {
-                const contracts = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15];
-                const tcRows = computed.filter(x => x.action === 'TRADER' && x.rules.copier === 'Tradecopia');
-                let htmlTc = `
-                    <div class="flex justify-between items-center border-b border-neutral-800 pb-2">
-                        <h3 class="text-xs font-black uppercase tracking-wider text-emerald-300">Matrice Tradecopia (multiplicateurs 1 à 15 contrats leader)</h3>
-                        <button type="button" onclick="toggleV2SubDrawer(null)" class="text-neutral-500 hover:text-white text-xs">Fermer</button>
-                    </div>
-                `;
-                if (tcRows.length === 0) {
-                    htmlTc += '<p class="text-xs text-neutral-500">Aucun compte Tradecopia actif en statut TRADER.</p>';
+            const rulesEl = document.getElementById('v2RulesPanel');
+            if (rulesEl) {
+                if (computed.length === 0) {
+                    rulesEl.innerHTML = '<p class="text-xs text-neutral-500">Ajoute une ligne dans Calculateur pour éditer ses règles.</p>';
                 } else {
-                    htmlTc += '<div class="overflow-x-auto"><table class="w-full text-center border-collapse text-[11px] tabular-nums"><thead><tr class="bg-black/60 text-neutral-400"><th class="p-2 text-left">Compte</th>' + contracts.map(c => `<th class="p-2">${c}</th>`).join('') + '</tr></thead><tbody class="divide-y divide-neutral-800/70">';
-                    htmlTc += tcRows.map(item => {
-                        const cells = contracts.map(c => {
-                            if (item.role === 'LEADER') return '<td class="p-2 text-sky-300 font-black">leader</td>';
-                            const nContracts = Math.floor(c * item.riskRounded / Math.max(0.01, item.leaderRisk) + 1e-6);
-                            if (nContracts === 0) return '<td class="p-2 text-rose-400 font-black">retirer</td>';
-                            const mult = (Math.floor((nContracts / c + 1e-6) * 100) / 100).toFixed(2);
-                            return `<td class="p-2 text-emerald-300 font-bold">${mult}</td>`;
-                        }).join('');
-                        return `<tr><td class="p-2 text-left font-black text-white">${escapeHtml(item.row.name)}</td>${cells}</tr>`;
-                    }).join('');
-                    htmlTc += '</tbody></table></div>';
+                    rulesEl.innerHTML = `
+                        <table class="w-full text-left border-collapse min-w-[920px] text-xs tabular-nums">
+                            <thead>
+                                <tr class="bg-black/60 text-neutral-400 text-[10px] uppercase">
+                                    <th class="p-2">Compte</th>
+                                    <th class="p-2">Copieur</th>
+                                    <th class="p-2 text-right">Départ ($)</th>
+                                    <th class="p-2 text-right">Objectif (0=funded)</th>
+                                    <th class="p-2 text-right">Consistency</th>
+                                    <th class="p-2 text-right">DLL ($)</th>
+                                    <th class="p-2 text-right">Plafond ($)</th>
+                                    <th class="p-2 text-right">Min ($)</th>
+                                    <th class="p-2 text-center">Reset</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-neutral-800/70">
+                                ${computed.map(x => {
+                                    const r = x.row;
+                                    const rv = x.rules;
+                                    return `
+                                        <tr>
+                                            <td class="p-2 font-black text-white">${escapeHtml(r.name)} ${rv.hasOverride ? '<span class="text-[9px] text-gold-400">(perso)</span>' : ''}</td>
+                                            <td class="p-2">
+                                                <select onchange="updateAccount2RuleOverride('${r.id}','copier',this.value)" class="px-2 py-1 text-xs">
+                                                    ${['Tradecopia','Copie décimale','Copie entière','Manuel'].map(c => `<option value="${c}" ${rv.copier === c ? 'selected' : ''}>${c}</option>`).join('')}
+                                                </select>
+                                            </td>
+                                            <td class="p-2 text-right"><input type="number" step="any" value="${rv.startBalance}" onchange="updateAccount2RuleOverride('${r.id}','startBalance',this.value)" class="w-24 px-2 py-1 text-right"></td>
+                                            <td class="p-2 text-right"><input type="number" step="any" value="${rv.targetBalance}" onchange="updateAccount2RuleOverride('${r.id}','targetBalance',this.value)" class="w-24 px-2 py-1 text-right"></td>
+                                            <td class="p-2 text-right"><input type="number" step="0.05" value="${rv.consistency}" onchange="updateAccount2RuleOverride('${r.id}','consistency',this.value)" class="w-20 px-2 py-1 text-right"></td>
+                                            <td class="p-2 text-right"><input type="number" step="any" value="${rv.dll}" onchange="updateAccount2RuleOverride('${r.id}','dll',this.value)" class="w-20 px-2 py-1 text-right"></td>
+                                            <td class="p-2 text-right"><input type="number" step="any" value="${rv.riskCap}" onchange="updateAccount2RuleOverride('${r.id}','riskCap',this.value)" class="w-20 px-2 py-1 text-right text-gold-300 font-bold"></td>
+                                            <td class="p-2 text-right"><input type="number" step="any" value="${rv.minRisk}" onchange="updateAccount2RuleOverride('${r.id}','minRisk',this.value)" class="w-16 px-2 py-1 text-right"></td>
+                                            <td class="p-2 text-center"><button type="button" onclick="resetAccount2RuleOverride('${r.id}')" class="text-neutral-400 hover:text-white text-[11px] underline">Reset</button></td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    `;
                 }
-                panel.innerHTML = htmlTc;
-                return;
             }
 
-            panel.innerHTML = `
-                <div class="flex justify-between items-center border-b border-neutral-800 pb-2">
-                    <h3 class="text-xs font-black uppercase tracking-wider text-gold-400">Règles effectives par compte (Mes Comptes 2)</h3>
-                    <button type="button" onclick="toggleV2SubDrawer(null)" class="text-neutral-500 hover:text-white text-xs">Fermer</button>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse text-[11px] tabular-nums">
-                        <thead><tr class="bg-black/60 text-neutral-400"><th class="p-2">Compte</th><th class="p-2">Copieur</th><th class="p-2 text-right">Départ</th><th class="p-2 text-right">Objectif</th><th class="p-2 text-right">Consistency</th><th class="p-2 text-right">DLL</th><th class="p-2 text-right">Plafond</th><th class="p-2 text-right">Min</th></tr></thead>
+            const tcEl = document.getElementById('v2TradecopiaPanel');
+            if (tcEl) {
+                const contracts = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15];
+                const tcRows = computed.filter(x => x.action === 'TRADER' && x.rules.copier === 'Tradecopia');
+                if (tcRows.length === 0) {
+                    tcEl.innerHTML = '<p class="text-xs text-neutral-500">Aucun compte Tradecopia actif en statut TRADER.</p>';
+                } else {
+                    tcEl.innerHTML = `
+                        <table class="w-full text-center border-collapse text-[11px] tabular-nums">
+                            <thead><tr class="bg-black/60 text-neutral-400"><th class="p-2 text-left">Compte</th>${contracts.map(c => `<th class="p-2">${c}</th>`).join('')}</tr></thead>
+                            <tbody class="divide-y divide-neutral-800/70">
+                                ${tcRows.map(item => {
+                                    const cells = contracts.map(c => {
+                                        if (item.role === 'LEADER') return '<td class="p-2 text-sky-300 font-black">leader</td>';
+                                        const nContracts = Math.floor(c * item.riskRounded / Math.max(0.01, item.leaderRisk) + 1e-6);
+                                        if (nContracts === 0) return '<td class="p-2 text-rose-400 font-black">retirer</td>';
+                                        const mult = (Math.floor((nContracts / c + 1e-6) * 100) / 100).toFixed(2);
+                                        return `<td class="p-2 text-emerald-300 font-bold">${mult}</td>`;
+                                    }).join('');
+                                    return `<tr><td class="p-2 text-left font-black text-white">${escapeHtml(item.row.name)}</td>${cells}</tr>`;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    `;
+                }
+            }
+
+            const prodEl = document.getElementById('v2ProductsPanel');
+            if (prodEl) {
+                prodEl.innerHTML = `
+                    <table class="w-full text-left border-collapse min-w-[860px] text-[11px] tabular-nums">
+                        <thead><tr class="bg-black/60 text-neutral-400 text-[10px] uppercase"><th class="p-2">Produit</th><th class="p-2 text-right">Départ</th><th class="p-2 text-right">Obj.</th><th class="p-2 text-right">DD</th><th class="p-2 text-right">DLL Eval</th><th class="p-2 text-right">DLL Fund</th><th class="p-2 text-right">Cons.</th><th class="p-2 text-right">Plaf. Eval</th><th class="p-2 text-right">Plaf. Fund</th><th class="p-2 text-right">Plaf. 1er Pay</th><th class="p-2">Copieur</th></tr></thead>
                         <tbody class="divide-y divide-neutral-800/70">
-                            ${computed.map(x => `
+                            ${V2_PRODUCTS.map(p => `
                                 <tr>
-                                    <td class="p-2 font-black text-white">${escapeHtml(x.row.name)}</td>
-                                    <td class="p-2 text-neutral-300">${escapeHtml(x.rules.copier)}</td>
-                                    <td class="p-2 text-right">$${x.rules.startBalance}</td>
-                                    <td class="p-2 text-right">${x.rules.targetBalance ? '$' + x.rules.targetBalance : 'funded'}</td>
-                                    <td class="p-2 text-right">${x.rules.consistency}</td>
-                                    <td class="p-2 text-right">$${x.rules.dll}</td>
-                                    <td class="p-2 text-right text-gold-300 font-bold">$${x.rules.riskCap}</td>
-                                    <td class="p-2 text-right">$${x.rules.minRisk}</td>
+                                    <td class="p-2 font-bold text-white">${escapeHtml(p.name)}</td>
+                                    <td class="p-2 text-right">$${p.startBalance}</td>
+                                    <td class="p-2 text-right">$${p.targetProfit}</td>
+                                    <td class="p-2 text-right">$${p.drawdown}</td>
+                                    <td class="p-2 text-right">$${p.dllEval}</td>
+                                    <td class="p-2 text-right">$${p.dllFunded}</td>
+                                    <td class="p-2 text-right">${p.consistency}</td>
+                                    <td class="p-2 text-right">$${p.capEval}</td>
+                                    <td class="p-2 text-right">$${p.capFunded}</td>
+                                    <td class="p-2 text-right">$${p.capAfterPayout}</td>
+                                    <td class="p-2 text-sky-300">${escapeHtml(p.copier)}</td>
                                 </tr>
                             `).join('')}
                         </tbody>
                     </table>
-                </div>
-            `;
+                `;
+            }
         }
 
         function renderAccounts2() {
@@ -6543,7 +6612,7 @@
             if (!tbody) return;
 
             if (filtered.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="18" class="p-6 text-center text-neutral-500 font-bold">Aucun compte dans Mes Comptes 2. Clique sur "Copier Mes Comptes" ou "+ Ligne".</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="18" class="p-6 text-center text-neutral-500 font-bold">Classeur vierge. Clique sur "+ Ligne" pour ajouter un compte.</td></tr>';
             } else {
                 tbody.innerHTML = filtered.map(item => {
                     const r = item.row;
@@ -6593,7 +6662,7 @@
                 }).join('');
             }
 
-            if (v2ActiveDrawer) renderV2SubDrawer();
+            renderV2SecondaryPanels();
         }
 
         window.addEventListener('DOMContentLoaded', () => {
