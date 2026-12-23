@@ -197,6 +197,26 @@
         .pricing-row { transition: background-color 0.15s ease; }
         .pricing-row:hover { background-color: rgba(255, 255, 255, 0.03); }
         .pricing-row.sim-selected { background-color: rgba(212, 175, 55, 0.07); }
+
+        /* Android / Mobile ergonomics */
+        html, body { max-width: 100%; overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
+        @media (max-width: 768px) {
+            main.flex-grow { padding: 12px !important; }
+            nav .max-w-\[1400px\] { padding-left: 12px !important; padding-right: 12px !important; }
+            nav h1 { font-size: 1.05rem !important; }
+            nav .py-5 { padding-top: 12px !important; padding-bottom: 12px !important; margin-right: 12px !important; }
+            nav .tab-btn { padding-bottom: 10px !important; font-size: 11px !important; }
+            nav .py-3 { gap: 6px !important; }
+            nav .py-3 button { padding: 7px 9px !important; font-size: 11px !important; }
+            .card, .account-row { border-radius: 0.9rem; }
+            .account-row button, .account-row input, .account-row select { min-height: 36px; }
+            .calendar-grid { grid-template-columns: repeat(5, minmax(56px, 1fr)) minmax(86px, 1fr); gap: 6px; }
+            .day-cell, .week-summary-cell { min-height: 82px; padding: 8px; }
+            .day-cell p.text-xl, .week-summary-cell p.text-xl { font-size: 1rem !important; }
+            #rtTable th, #rtTable td { padding: 6px 4px !important; font-size: 11px !important; }
+            #undoToast { left: 12px; right: 12px; bottom: 14px; justify-content: center; text-align: center; }
+        }
+
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -222,9 +242,6 @@
                 </button>
                 <button type="button" onclick="switchTab('accounts')" id="tab-accounts" class="tab-btn active pb-4 px-2 text-sm text-gold-500 uppercase tracking-wider">
                     <i class="fa-solid fa-shield-halved mr-2"></i>Mes Comptes
-                </button>
-                <button type="button" onclick="switchTab('accounts2')" id="tab-accounts2" class="tab-btn pb-4 px-2 text-sm text-neutral-400 hover:text-white uppercase tracking-wider">
-                    <i class="fa-solid fa-sliders mr-2"></i>Mes Comptes 2
                 </button>
                 <button type="button" onclick="switchTab('discipline')" id="tab-discipline" class="tab-btn pb-4 px-2 text-sm text-neutral-400 hover:text-white uppercase tracking-wider">
                     <i class="fa-solid fa-bullseye mr-2"></i>Mes routines
@@ -400,122 +417,6 @@
                 <button type="button" onclick="openModal()" class="bg-gold-500 hover:bg-gold-600 text-black font-black text-xs uppercase tracking-wider px-5 py-2.5 rounded-xl transition">
                     + Compte
                 </button>
-            </div>
-        </div>
-
-        <!-- ========================================== -->
-        <!-- ONGLET 2B : MES COMPTES 2 (RISQUE & COPIE) -->
-        <!-- ========================================== -->
-        <div id="view-accounts2" class="space-y-5 hidden">
-            <div class="bg-dark-900 border border-sky-500/35 rounded-2xl px-5 py-4 shadow-lg flex flex-wrap justify-between items-center gap-4">
-                <div class="flex items-center gap-4 flex-wrap">
-                    <div>
-                        <p class="text-[10px] uppercase text-sky-400 font-extrabold tracking-wider">Calculateur de risque v6 (vierge)</p>
-                        <p class="text-lg font-black text-white">Mes Comptes 2</p>
-                    </div>
-                    <div class="h-7 w-px bg-neutral-800"></div>
-                    <div class="flex items-center gap-2">
-                        <label class="text-[10px] uppercase text-neutral-400 font-extrabold">Part coussin (φ)</label>
-                        <input type="number" step="0.01" min="0.05" max="0.80" id="v2PhiInput" value="0.25" onchange="setV2Phi(this.value)" class="w-20 px-2.5 py-1.5 text-xs font-black tabular-nums text-sky-300">
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <label class="text-[10px] uppercase text-neutral-400 font-extrabold">Groupe copie</label>
-                        <select id="v2GroupFilter" onchange="renderAccounts2()" class="discreet-select">
-                            <option value="ALL">Tous</option>
-                        </select>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <label class="text-[10px] uppercase text-neutral-400 font-extrabold">Contrats leader</label>
-                        <select id="v2LeaderContracts" onchange="renderAccounts2()" class="discreet-select">
-                            <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
-                            <option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option>
-                            <option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2 flex-wrap">
-                    <button type="button" onclick="addAccount2Row()" class="bg-gold-500 hover:bg-gold-600 text-black text-xs font-black uppercase px-3.5 py-2 rounded-xl transition">
-                        <i class="fa-solid fa-plus mr-1"></i>Ligne
-                    </button>
-                    <button type="button" onclick="resetV2Workbook()" class="bg-neutral-800 hover:bg-neutral-700 text-rose-300 border border-rose-500/30 text-xs font-black uppercase px-3 py-2 rounded-xl transition">
-                        Vider
-                    </button>
-                </div>
-            </div>
-
-            <div class="flex items-center gap-2 flex-wrap">
-                <button type="button" data-v2-tab="calculator" onclick="switchV2Tab('calculator')" class="v2-subtab-btn px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider border border-sky-500 bg-sky-500/15 text-sky-300 transition">Calculateur</button>
-                <button type="button" data-v2-tab="rules" onclick="switchV2Tab('rules')" class="v2-subtab-btn px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider border border-neutral-800 bg-dark-900 text-neutral-400 hover:text-white transition">Règles (éditables)</button>
-                <button type="button" data-v2-tab="tradecopia" onclick="switchV2Tab('tradecopia')" class="v2-subtab-btn px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider border border-neutral-800 bg-dark-900 text-neutral-400 hover:text-white transition">Tradecopia</button>
-                <button type="button" data-v2-tab="products" onclick="switchV2Tab('products')" class="v2-subtab-btn px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider border border-neutral-800 bg-dark-900 text-neutral-400 hover:text-white transition">Produits</button>
-                <button type="button" data-v2-tab="tuto" onclick="switchV2Tab('tuto')" class="v2-subtab-btn px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider border border-neutral-800 bg-dark-900 text-neutral-400 hover:text-white transition">Tuto</button>
-            </div>
-
-            <div id="v2-panel-calculator" class="card bg-dark-900 border-neutral-800 overflow-hidden">
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse min-w-[1160px] text-xs">
-                        <thead>
-                            <tr class="bg-black/70 border-b border-neutral-800 text-[10px] font-black uppercase tracking-wider text-neutral-400">
-                                <th class="py-3 px-3">Compte</th>
-                                <th class="py-3 px-3">Produit</th>
-                                <th class="py-3 px-3">Phase</th>
-                                <th class="py-3 px-3">Groupe</th>
-                                <th class="py-3 px-3">Statut</th>
-                                <th class="py-3 px-3 text-right">Solde</th>
-                                <th class="py-3 px-3 text-right">Liquidation</th>
-                                <th class="py-3 px-3 text-right">P&L jour</th>
-                                <th class="py-3 px-3 text-right">Meilleur j.</th>
-                                <th class="py-3 px-3">ACTION</th>
-                                <th class="py-3 px-3 text-right">Risque $</th>
-                                <th class="py-3 px-3 text-right">%</th>
-                                <th class="py-3 px-3">Ratio</th>
-                                <th class="py-3 px-3">Rôle</th>
-                                <th class="py-3 px-3 text-right">Coussin</th>
-                                <th class="py-3 px-3 text-right">Reste obj.</th>
-                                <th class="py-3 px-3 text-right">Gain max j.</th>
-                                <th class="py-3 px-3 text-center">Supp</th>
-                            </tr>
-                        </thead>
-                        <tbody id="v2CalculatorBody" class="divide-y divide-neutral-800/70"></tbody>
-                    </table>
-                </div>
-            </div>
-
-            <div id="v2-panel-rules" class="card bg-dark-900 border-neutral-800 p-4 hidden space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-800 pb-2">
-                    <div>
-                        <h3 class="text-xs font-black uppercase tracking-wider text-gold-400">Règles de chaque compte (éditables)</h3>
-                        <p class="text-[11px] text-neutral-400">Modifie directement le copieur, départ, objectif, consistency, DLL, plafond ou minimum. Clique sur Reset pour revenir au produit.</p>
-                    </div>
-                </div>
-                <div id="v2RulesPanel" class="overflow-x-auto"></div>
-            </div>
-
-            <div id="v2-panel-tradecopia" class="card bg-dark-900 border-neutral-800 p-4 hidden space-y-3">
-                <div class="border-b border-neutral-800 pb-2">
-                    <h3 class="text-xs font-black uppercase tracking-wider text-emerald-300">Matrice Tradecopia (1 à 15 contrats leader)</h3>
-                    <p class="text-[11px] text-neutral-400">Multiplicateur à saisir sur chaque suiveur Tradecopia en statut TRADER. « retirer » = même 1 contrat dépasse le risque du suiveur.</p>
-                </div>
-                <div id="v2TradecopiaPanel" class="overflow-x-auto"></div>
-            </div>
-
-            <div id="v2-panel-products" class="card bg-dark-900 border-neutral-800 p-4 hidden space-y-3">
-                <div class="border-b border-neutral-800 pb-2">
-                    <h3 class="text-xs font-black uppercase tracking-wider text-sky-300">Catalogue Produits (référence v6)</h3>
-                </div>
-                <div id="v2ProductsPanel" class="overflow-x-auto"></div>
-            </div>
-
-            <div id="v2-panel-tuto" class="card bg-dark-900 border-neutral-800 p-5 hidden space-y-4 text-xs text-neutral-300">
-                <div class="border-b border-neutral-800 pb-2">
-                    <h3 class="text-sm font-black uppercase tracking-wider text-gold-400">Guide rapide — Calculateur de risque v6</h3>
-                </div>
-                <ul class="space-y-2 leading-relaxed">
-                    <li><strong class="text-white">Coussin :</strong> Solde actuel − Niveau de liquidation.</li>
-                    <li><strong class="text-white">Risque à saisir :</strong> min(Plafond produit/phase, φ × Coussin, 80 % × (DLL + P&L du jour)).</li>
-                    <li><strong class="text-white">Leader :</strong> Compte du groupe de copie ayant le risque autorisé le plus bas.</li>
-                    <li><strong class="text-white">Règles :</strong> Chaque ligne peut être surchargée dans l'onglet <em>Règles (éditables)</em> (utile pour « Autre » ou règles perso).</li>
-                </ul>
             </div>
         </div>
 
@@ -794,7 +695,7 @@
                         <input type="text" id="accId" class="w-full px-3.5 py-2.5 text-sm font-bold uppercase">
                     </div>
                     <div>
-                        <label class="block text-xs uppercase text-neutral-400 mb-1.5 font-bold tracking-wider">Stratégie</label>
+                        <label class="block text-xs uppercase text-neutral-400 mb-1.5 font-bold tracking-wider">Groupe</label>
                         <select id="accStrategy" class="w-full px-3.5 py-2.5 text-sm font-black text-white"></select>
                     </div>
                     <div>
@@ -806,6 +707,12 @@
                             <option value="Palier3">Palier 3</option>
                         </select>
                     </div>
+                </div>
+                <div>
+                    <label class="block text-xs uppercase text-neutral-400 mb-1.5 font-bold tracking-wider">Produit / Modèle (pré-remplit taille, DD & règles)</label>
+                    <select id="accProductPreset" onchange="applyProductPresetToModal()" class="w-full px-3.5 py-2.5 text-xs font-bold text-sky-300">
+                        <option value="">— Manuel / Personnalisé —</option>
+                    </select>
                 </div>
                 
                 <div class="grid grid-cols-3 gap-3">
@@ -1111,7 +1018,7 @@
         const CORE_STORAGE_KEY = 'VisionCapital_DB_Final';
         const BACKUP_IDB_NAME = 'VisionCapital_BackupDB';
         const BACKUP_IDB_STORE = 'backups';
-        const VALID_TABS = ['calendar', 'accounts', 'accounts2', 'discipline', 'checklist', 'archives'];
+        const VALID_TABS = ['calendar', 'accounts', 'discipline', 'checklist', 'archives'];
 
         const DEFAULT_ACCOUNT_GROUPS = [
             { id: 'IB', name: 'Groupe IB', color: 'gold' },
@@ -1777,10 +1684,16 @@
                     cloudAuth = window.firebase.auth();
                     cloudDb = window.firebase.database();
 
+                    cloudAuth.getRedirectResult().catch(err => {
+                        if (err && err.code) {
+                            showCloudStatusBanner(`Retour Cloud : ${err.code} (vérifie Authorized Domains dans Firebase Console).`, 'warn');
+                        }
+                    });
                     cloudAuth.onAuthStateChanged(user => {
                         cloudUser = user || null;
                         if (user) {
                             setCloudButtonState("Live OK", true);
+                            showCloudStatusBanner(`Cloud actif : ${user.email || user.uid}`, 'ok');
                             attachCloudRealtimeListener(user.uid);
                         } else {
                             if (cloudListenerRef) {
@@ -1796,6 +1709,25 @@
             });
         }
 
+        function showCloudStatusBanner(msg, tone = 'info') {
+            let banner = document.getElementById('cloudStatusBanner');
+            if (!banner) {
+                const mainEl = document.querySelector('main');
+                if (!mainEl) return;
+                banner = document.createElement('div');
+                banner.id = 'cloudStatusBanner';
+                banner.className = 'mb-4 px-4 py-2.5 rounded-xl border text-xs font-bold flex flex-wrap items-center justify-between gap-2';
+                mainEl.prepend(banner);
+            }
+            const cls = tone === 'ok'
+                ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-300'
+                : (tone === 'warn'
+                    ? 'bg-amber-500/10 border-amber-500/35 text-amber-300'
+                    : 'bg-sky-500/10 border-sky-500/35 text-sky-300');
+            banner.className = `mb-4 px-4 py-2.5 rounded-xl border text-xs font-bold flex flex-wrap items-center justify-between gap-2 ${cls}`;
+            banner.innerHTML = `<span>${escapeHtml(msg)}</span><button type="button" onclick="pushAppDataToCloudNow(); showToast('Synchro Cloud forcée');" class="px-2.5 py-1 rounded-lg bg-black/40 border border-white/15 text-[11px] font-black uppercase hover:bg-black/70">Sync maintenant</button>`;
+        }
+
         function handleCloudAuthClick() {
             if (!cloudAuth) {
                 initFirebaseCloud();
@@ -1803,14 +1735,19 @@
                 return;
             }
             if (cloudUser) {
-                if (confirm("Déconnecter la synchro cloud sur cet appareil ?")) {
+                const emailInfo = cloudUser.email ? ` (${cloudUser.email})` : '';
+                if (confirm(`Connecté${emailInfo}. Déconnecter la synchro cloud sur cet appareil ?`)) {
                     cloudAuth.signOut();
                 }
                 return;
             }
             const provider = new window.firebase.auth.GoogleAuthProvider();
-            cloudAuth.signInWithPopup(provider).catch(() => {
-                cloudAuth.signInWithRedirect(provider);
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || /Android/i.test(navigator.userAgent);
+            const authPromise = isStandalone
+                ? cloudAuth.signInWithRedirect(provider)
+                : cloudAuth.signInWithPopup(provider).catch(() => cloudAuth.signInWithRedirect(provider));
+            Promise.resolve(authPromise).catch(err => {
+                showCloudStatusBanner(`Connexion Google bloquée (${err?.code || 'auth'}). Utilise Export/Import JSON ou vérifie le domaine autorisé Firebase.`, 'warn');
             });
         }
 
@@ -3554,8 +3491,6 @@
             appData.accountSortMode = mode;
             saveData();
             renderAccounts();
-            syncAccounts2FromAccounts(false);
-            renderAccounts2();
         }
 
         function setCalendarStrategyFilter(strat) {
@@ -3930,7 +3865,7 @@
                 activeTabBtn.classList.add('active', 'text-gold-500');
             }
 
-            ['view-calendar', 'view-accounts', 'view-accounts2', 'view-discipline', 'view-checklist', 'view-archives'].forEach(v => {
+            ['view-calendar', 'view-accounts', 'view-discipline', 'view-checklist', 'view-archives'].forEach(v => {
                 const el = document.getElementById(v);
                 if (el) {
                     el.classList.add('hidden');
@@ -3945,10 +3880,6 @@
             }
             if (tabId === 'discipline') {
                 syncDisciplineWeekIfNewDay();
-            }
-            if (tabId === 'accounts2') {
-                syncAccounts2FromAccounts(false);
-                renderAccounts2();
             }
             if (!skipSave && appData.activeTab !== tabId) {
                 appData.activeTab = tabId;
@@ -5732,10 +5663,51 @@
             autoUpdateDdFromBalance();
         }
 
+
+        function populateProductPresetSelect(selectedVal = '') {
+            const sel = document.getElementById('accProductPreset');
+            if (!sel || typeof V2_PRODUCTS === 'undefined') return;
+            const opts = ['<option value="">— Manuel / Personnalisé —</option>'];
+            V2_PRODUCTS.forEach(p => {
+                opts.push(`<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)}</option>`);
+            });
+            sel.innerHTML = opts.join('');
+            sel.value = selectedVal && V2_PRODUCTS.some(p => p.name === selectedVal) ? selectedVal : '';
+        }
+
+        function applyProductPresetToModal() {
+            const sel = document.getElementById('accProductPreset');
+            if (!sel || !sel.value || typeof V2_PRODUCTS === 'undefined') return;
+            const prod = V2_PRODUCTS.find(p => p.name === sel.value);
+            if (!prod) return;
+
+            const sizeSel = document.getElementById('accSize');
+            const supportedSizes = [5000, 10000, 25000, 50000, 100000, 150000, 250000];
+            const closestSize = supportedSizes.reduce((prev, curr) =>
+                Math.abs(curr - prod.startBalance) < Math.abs(prev - prod.startBalance) ? curr : prev
+            , 50000);
+            if (sizeSel) sizeSel.value = String(closestSize);
+
+            const phase = document.getElementById('accPhase')?.value || 'Challenge';
+            const balInput = document.getElementById('accBalance');
+            const ddInput = document.getElementById('accDrawdown');
+            if (balInput) balInput.value = prod.startBalance || closestSize;
+            if (ddInput) {
+                const ddFloor = (prod.startBalance || closestSize) - (prod.drawdown || 0);
+                ddInput.value = ddFloor;
+                ddInput.dataset.manual = 'true';
+            }
+            updateDdLabelForSize(closestSize);
+            if (phase === 'Challenge' && prod.targetProfit) {
+                showToast(`${prod.name} • TP +$${prod.targetProfit} / DD -$${prod.drawdown}`);
+            }
+        }
+
         function openModal() {
             document.getElementById('accountModalTitle').innerText = 'Nouveau Compte';
             document.getElementById('origAccId').value = '';
             document.getElementById('accId').value = '';
+            populateProductPresetSelect('');
             populateAccountStrategySelect();
             document.getElementById('accPhase').value = 'Challenge';
             document.getElementById('accSize').value = '50000';
@@ -5772,6 +5744,7 @@
             document.getElementById('accountModalTitle').innerText = acc.idName;
             document.getElementById('origAccId').value = acc.idName;
             document.getElementById('accId').value = acc.idName;
+            populateProductPresetSelect(acc.productPreset || '');
             populateAccountStrategySelect(acc.strategy);
             document.getElementById('accPhase').value = acc.phase || 'Challenge';
             document.getElementById('accSize').value = acc.size;
@@ -5857,6 +5830,13 @@
                     existing.cost = cost;
                     existing.purchaseDate = purchaseDate;
                     existing.balance = balance;
+                    const presetVal = document.getElementById('accProductPreset')?.value || '';
+                    if (presetVal) existing.productPreset = presetVal;
+                    else delete existing.productPreset;
+                    if (/APEX/i.test(newId)) {
+                        appData.apexCustomRules = appData.apexCustomRules || {};
+                        appData.apexCustomRules[newId] = { size, phase, balance, highestBalance: computedHighest, customFixedDd };
+                    }
 
                     if (config.isFixedDD) {
                         if (customFixedDd !== undefined) existing.customFixedDd = customFixedDd;
@@ -5897,6 +5877,12 @@
                 };
                 if (config.isFixedDD && customFixedDd !== undefined) {
                     newAccObj.customFixedDd = customFixedDd;
+                }
+                const presetVal = document.getElementById('accProductPreset')?.value || '';
+                if (presetVal) newAccObj.productPreset = presetVal;
+                if (/APEX/i.test(newId)) {
+                    appData.apexCustomRules = appData.apexCustomRules || {};
+                    appData.apexCustomRules[newId] = { size, phase, balance, highestBalance: computedHighest, customFixedDd };
                 }
                 appData.accounts.push(newAccObj);
             }
