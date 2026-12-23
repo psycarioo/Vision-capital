@@ -17,6 +17,86 @@
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
+    <!-- ========================================== -->
+    <!-- MODALE 8 : ALARME & TITRE DE TÂCHE (ROUTINE) -->
+    <!-- ========================================== -->
+    <div id="habitAlarmModal" class="fixed inset-0 bg-black/90 backdrop-blur-md hidden items-center justify-center p-4 z-50">
+        <div class="card bg-dark-800 p-6 w-full max-w-md shadow-2xl relative border-sky-500/40">
+            <div class="flex justify-between items-center border-b border-neutral-800 pb-3 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-bell text-sky-400"></i>
+                    <div>
+                        <h3 class="text-base font-black text-white uppercase">Paramétrer Tâche & Alarme</h3>
+                        <p class="text-[11px] text-neutral-400">Titre, heure et récurrence type Google Tasks</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeHabitAlarmModal()" class="text-neutral-500 hover:text-white transition"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div class="space-y-4">
+                <input type="hidden" id="alarmHabitId">
+                <div class="grid grid-cols-4 gap-2.5">
+                    <div>
+                        <label class="block text-[10px] uppercase text-neutral-400 mb-1 font-bold">Icône</label>
+                        <input type="text" id="alarmHabitEmoji" maxlength="4" class="w-full px-3 py-2 text-center text-base font-bold">
+                    </div>
+                    <div class="col-span-3">
+                        <label class="block text-[10px] uppercase text-neutral-400 mb-1 font-bold">Titre de la tâche</label>
+                        <input type="text" id="alarmHabitTitle" class="w-full px-3 py-2 text-sm font-bold">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[10px] uppercase text-neutral-400 mb-1 font-bold">Heure d'alarme</label>
+                        <input type="time" id="alarmHabitTime" class="w-full px-3 py-2 text-sm font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] uppercase text-neutral-400 mb-1 font-bold">Récurrence</label>
+                        <select id="alarmHabitRepeat" onchange="toggleCustomAlarmDaysBox()" class="w-full px-3 py-2 text-xs font-black">
+                            <option value="none">Aucune alarme</option>
+                            <option value="daily">Tous les jours</option>
+                            <option value="weekdays">Lun - Ven (sessions)</option>
+                            <option value="once">Jour précis</option>
+                            <option value="custom">Jours personnalisés</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="alarmOnceDateBox" class="hidden">
+                    <label class="block text-[10px] uppercase text-neutral-400 mb-1 font-bold">Date précise</label>
+                    <input type="date" id="alarmHabitDate" class="w-full px-3 py-2 text-xs font-bold">
+                </div>
+
+                <div id="alarmCustomDaysBox" class="hidden space-y-1.5">
+                    <label class="block text-[10px] uppercase text-neutral-400 font-bold">Choisir les jours</label>
+                    <div class="grid grid-cols-7 gap-1.5 text-center">
+                        <button type="button" data-day="1" onclick="toggleAlarmDayChip(this)" class="alarm-day-chip py-2 rounded-lg border text-xs font-black border-neutral-700 bg-dark-900 text-neutral-400">L</button>
+                        <button type="button" data-day="2" onclick="toggleAlarmDayChip(this)" class="alarm-day-chip py-2 rounded-lg border text-xs font-black border-neutral-700 bg-dark-900 text-neutral-400">M</button>
+                        <button type="button" data-day="3" onclick="toggleAlarmDayChip(this)" class="alarm-day-chip py-2 rounded-lg border text-xs font-black border-neutral-700 bg-dark-900 text-neutral-400">M</button>
+                        <button type="button" data-day="4" onclick="toggleAlarmDayChip(this)" class="alarm-day-chip py-2 rounded-lg border text-xs font-black border-neutral-700 bg-dark-900 text-neutral-400">J</button>
+                        <button type="button" data-day="5" onclick="toggleAlarmDayChip(this)" class="alarm-day-chip py-2 rounded-lg border text-xs font-black border-neutral-700 bg-dark-900 text-neutral-400">V</button>
+                        <button type="button" data-day="6" onclick="toggleAlarmDayChip(this)" class="alarm-day-chip py-2 rounded-lg border text-xs font-black border-neutral-700 bg-dark-900 text-neutral-400">S</button>
+                        <button type="button" data-day="0" onclick="toggleAlarmDayChip(this)" class="alarm-day-chip py-2 rounded-lg border text-xs font-black border-neutral-700 bg-dark-900 text-neutral-400">D</button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between bg-dark-900 px-3.5 py-2.5 rounded-xl border border-neutral-800">
+                    <span class="text-xs font-bold text-neutral-200">Activer la sonnerie / notif</span>
+                    <input type="checkbox" id="alarmHabitEnabled" class="sim-check">
+                </div>
+
+                <div class="flex gap-2.5 pt-1">
+                    <button type="button" onclick="testAlarmSound()" class="px-3.5 py-2.5 rounded-xl text-xs font-black bg-neutral-800 hover:bg-neutral-700 text-gold-400 border border-gold-500/30 transition">
+                        🔊 Test
+                    </button>
+                    <button type="button" onclick="saveHabitAlarmModal()" class="flex-1 py-2.5 rounded-xl text-sm font-black uppercase tracking-wider bg-sky-500 text-black hover:bg-sky-400 transition">
+                        Enregistrer
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
         tailwind.config = {
             theme: {
@@ -443,15 +523,15 @@
                 <!-- PRIORITÉ 1 : OBJECTIFS DE LA SEMAINE -->
                 <div id="discWeeklyObjectivesPanel" class="card bg-gradient-to-br from-gold-500/[0.11] via-dark-900 to-dark-900 border-gold-500/70 p-5 md:p-6 space-y-4 shadow-[0_0_24px_rgba(212,175,55,0.14)]"></div>
 
-                <!-- Sélecteur de Session S1 / S2 / S3 / S4 + Système d'évaluation 2 colonnes -->
+                <!-- Sélecteur de Session S1 / S2 / S3 / S4 + Fiche Corrective à Onglets -->
                 <div class="card p-5 md:p-6 bg-dark-900 border-neutral-800 space-y-5 shadow-xl">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-800 pb-4">
                         <div class="flex items-center gap-2.5 flex-wrap w-full sm:w-auto">
                             <div id="discSessionTabs" class="grid grid-cols-4 gap-2 w-full sm:w-auto"></div>
-                            <button type="button" id="discMultiSelectBtn" onclick="toggleDisciplineMultiMode()" title="Sélectionner plusieurs onglets de session en même temps (ou Ctrl+clic / case à cocher)"
+                            <button type="button" id="discMultiSelectBtn" onclick="toggleDisciplineMultiMode()" title="Activer/désactiver la sélection multiple des sessions"
                                 class="px-3 py-2 rounded-xl border text-xs font-black uppercase tracking-wider transition flex items-center gap-1.5 shrink-0 bg-dark-800 border-neutral-800 text-neutral-400 hover:border-neutral-700 hover:text-white">
                                 <i class="fa-solid fa-layer-group text-[11px]"></i>
-                                <span>Multi</span>
+                                <span>Multiple</span>
                             </button>
                         </div>
                         <div class="flex items-center justify-end gap-3">
@@ -465,22 +545,54 @@
                         </div>
                     </div>
 
+                    <!-- Fiche corrective : sous-onglets Contexte | ORB/IB | Construction | Exécution -->
+                    <div class="bg-dark-800/40 border border-neutral-800 rounded-2xl p-4 md:p-5 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-800 pb-3">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-[10px] font-black uppercase tracking-widest text-gold-400 mr-1">Fiche corrective</span>
+                                <button type="button" data-review-tab="context" onclick="switchReviewTab('context')" class="review-tab-btn px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider border border-gold-500 bg-gold-500/15 text-gold-400 transition">
+                                    Contexte
+                                </button>
+                                <button type="button" data-review-tab="orbib" onclick="switchReviewTab('orbib')" class="review-tab-btn px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider border border-neutral-800 bg-dark-900 text-neutral-400 hover:text-white transition">
+                                    ORB / IB
+                                </button>
+                                <button type="button" data-review-tab="construction" onclick="switchReviewTab('construction')" class="review-tab-btn px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider border border-neutral-800 bg-dark-900 text-neutral-400 hover:text-white transition">
+                                    Construction
+                                </button>
+                                <button type="button" data-review-tab="execution" onclick="switchReviewTab('execution')" class="review-tab-btn px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider border border-neutral-800 bg-dark-900 text-neutral-400 hover:text-white transition">
+                                    Exécution
+                                </button>
+                            </div>
+                            <span id="reviewActiveSessionBadge" class="text-[11px] font-black text-neutral-400 tabular-nums">Session : S1</span>
+                        </div>
+
+                        <div id="reviewTabContent"></div>
+                    </div>
+
+                    <!-- Système d'évaluation 2 colonnes (conservé) -->
                     <div id="discTwoColGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
                 </div>
             </div>
 
-            <!-- SOUS-ONGLET B : TRACKER ROUTINES (inspiré de suivi-routine-2027-2.html) -->
+            <!-- SOUS-ONGLET B : TRACKER ROUTINES 2027 (TÂCHES + ALARMES RÉCURRENTES) -->
             <div id="routine-subview-tracker" class="space-y-4 hidden">
                 <div class="card p-5 bg-dark-900 border-neutral-800 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-800 pb-3">
                         <div>
-                            <p class="text-[10px] font-black uppercase tracking-widest text-sky-400">Système XP & Habitudes</p>
-                            <h3 class="text-lg font-black text-white">⚔️ Suivi Routine 2027</h3>
+                            <p class="text-[10px] font-black uppercase tracking-widest text-sky-400">Routine & Alarmes</p>
+                            <h3 class="text-lg font-black text-white">Suivi Routine 2027</h3>
                             <p id="rtSubInfo" class="text-xs text-neutral-400"></p>
                         </div>
                         <div class="flex items-center gap-2 flex-wrap">
-                            <button type="button" onclick="toggleRoutineEditMode()" id="rtEditBtn" class="px-3 py-1.5 rounded-lg text-xs font-black border border-gold-500/40 text-gold-400 hover:bg-gold-500/15 transition">✎ Modifier</button>
-                            <button type="button" onclick="addRoutineHabit()" class="px-3 py-1.5 rounded-lg text-xs font-black border border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/15 transition">+ Habitude</button>
+                            <button type="button" onclick="toggleRoutineWeekends()" id="rtWeekendBtn" class="px-3 py-1.5 rounded-lg text-xs font-black border border-neutral-700 bg-dark-800 text-neutral-300 hover:border-sky-400 hover:text-white transition">
+                                Masquer Sam/Dim
+                            </button>
+                            <button type="button" onclick="toggleRoutineEditMode()" id="rtEditBtn" class="px-3 py-1.5 rounded-lg text-xs font-black border border-gold-500/40 text-gold-400 hover:bg-gold-500/15 transition">
+                                ✎ Modifier
+                            </button>
+                            <button type="button" onclick="addRoutineHabit()" class="px-3 py-1.5 rounded-lg text-xs font-black border border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/15 transition">
+                                + Tâche
+                            </button>
                         </div>
                     </div>
 
@@ -492,57 +604,6 @@
                 </div>
             </div>
 
-            <!-- VOLET REPLIABLE : ROUTINE & ALARMES (STYLE GOOGLE TASKS) -->
-            <div id="routineDrawerPanel" class="card p-5 bg-dark-900 border-sky-500/50 space-y-4 hidden">
-                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-800 pb-3">
-                    <div class="flex items-center gap-2.5">
-                        <i class="fa-solid fa-bell text-sky-400"></i>
-                        <div>
-                            <h3 class="text-base font-black text-white uppercase tracking-wide">Volet Routine & Alarmes (Tasks)</h3>
-                            <p class="text-[11px] text-neutral-400">Dossiers à cocher, filtres (Aujourd'hui / Semaine / Mois) et alarmes sonores de session</p>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <button type="button" onclick="requestAlarmNotificationPermission()" class="px-3 py-1.5 rounded-lg text-[11px] font-black bg-neutral-800 hover:bg-neutral-700 text-neutral-200 border border-neutral-700 transition">
-                            Autoriser Notifs
-                        </button>
-                        <button type="button" onclick="testAlarmSound()" class="px-3 py-1.5 rounded-lg text-[11px] font-black bg-gold-500/15 hover:bg-gold-500/25 text-gold-400 border border-gold-500/35 transition">
-                            🔊 Tester Son
-                        </button>
-                        <button type="button" onclick="toggleRoutineDrawer()" class="px-3 py-1.5 rounded-lg text-[11px] font-black bg-neutral-800 hover:bg-neutral-700 text-neutral-300 transition">
-                            Fermer
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Filtres type Google Tasks + ajout de dossier -->
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div id="taskScopeTabs" class="flex items-center gap-1.5 flex-wrap">
-                        <button type="button" data-scope="today" onclick="setTaskScope('today')" class="px-3 py-1.5 rounded-lg text-xs font-black bg-sky-500/20 text-sky-300 border border-sky-500/40">Aujourd'hui</button>
-                        <button type="button" data-scope="week" onclick="setTaskScope('week')" class="px-3 py-1.5 rounded-lg text-xs font-black bg-dark-800 text-neutral-400 border border-neutral-800">Semaine</button>
-                        <button type="button" data-scope="month" onclick="setTaskScope('month')" class="px-3 py-1.5 rounded-lg text-xs font-black bg-dark-800 text-neutral-400 border border-neutral-800">Mois</button>
-                        <button type="button" data-scope="all" onclick="setTaskScope('all')" class="px-3 py-1.5 rounded-lg text-xs font-black bg-dark-800 text-neutral-400 border border-neutral-800">Tout</button>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <input type="text" id="newFolderNameInput" placeholder="Nouveau dossier (ex: Pré-Session)" class="px-3 py-1.5 text-xs font-bold w-52">
-                        <button type="button" onclick="addTaskFolder()" class="px-3 py-1.5 rounded-lg text-xs font-black bg-sky-500 text-black hover:bg-sky-400 transition">+ Dossier</button>
-                    </div>
-                </div>
-
-                <!-- Formulaire rapide d'ajout de tâche + alarme -->
-                <div class="grid grid-cols-1 md:grid-cols-12 gap-2 bg-dark-800/70 p-3 rounded-xl border border-neutral-800">
-                    <select id="newTaskFolderSelect" class="md:col-span-3 px-3 py-2 text-xs font-black"></select>
-                    <input type="text" id="newTaskTitleInput" placeholder="Tâche / Alarme (ex: Ouverture Session S1)" class="md:col-span-4 px-3 py-2 text-xs font-bold">
-                    <input type="date" id="newTaskDateInput" class="md:col-span-2 px-2.5 py-2 text-xs font-bold">
-                    <input type="time" id="newTaskTimeInput" class="md:col-span-2 px-2.5 py-2 text-xs font-bold">
-                    <button type="button" onclick="addRoutineTaskAlarm()" class="md:col-span-1 px-3 py-2 rounded-xl text-xs font-black bg-gold-500 text-black hover:bg-gold-600 transition">+</button>
-                </div>
-
-                <!-- Dossiers & tâches -->
-                <div id="routineTaskFoldersList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-            </div>
-
-        </div>
 
         <!-- ONGLET ICÔNE : CHECKLIST                   -->
         <!-- ========================================== -->
@@ -1954,10 +2015,9 @@
             return false;
         }
 
-        function selectDisciplineSession(sessionKey, event) {
+        function selectDisciplineSession(sessionKey, _event) {
             if (!DISC_SESSION_KEYS.includes(sessionKey)) return;
-            const isModifierToggle = Boolean(event && (event.ctrlKey || event.metaKey || event.shiftKey));
-            if (disciplineMultiSelectMode || isModifierToggle) {
+            if (disciplineMultiSelectMode) {
                 toggleDisciplineSessionSelection(sessionKey);
                 return;
             }
@@ -2008,12 +2068,8 @@
             });
 
             const tiltNotes = getNormalizedTiltNotes(dateKey);
-            if (hasAnySessionData(sessions, tiltNotes)) {
-                appData.disciplineLogs[dateKey] = { sessions, tiltNotes };
-            } else {
-                delete appData.disciplineLogs[dateKey];
-            }
-            saveData();
+            const reviews = getNormalizedDayReviews(dateKey);
+            persistDisciplineDay(dateKey, sessions, tiltNotes, reviews);
             renderDisciplineView();
         }
 
@@ -2173,80 +2229,107 @@
         }
 
         // ==========================================
-        // GÉNÉRATEUR ALÉATOIRE DE PHRASES (2 PAR CATÉGORIE)
+        // GÉNÉRATEUR HEBDOMADAIRE (TOP 2 ERREURS + ANTIDOTE & ACTION, POSITIFS, NO TRADE)
         // ==========================================
-        const WEEKLY_PHRASE_BANK = {
-            antidoteError: {
-                greed: [
-                    "Je préfère trader quand c'est clair — pas quand mon ego veut arracher un point de plus.",
-                    "Le but est de se prendre le moins de SL possible : je sécurise au lieu de forcer."
-                ],
-                focus_pnl: [
-                    "Je coupe le regard sur le PnL : la patience paye plus que l'impatience.",
-                    "Croire en moi et en la proba, ne pas aller contre le cadre juste pour un chiffre."
-                ],
-                fomo: [
-                    "Je préfère trader quand c'est clair : un train raté vaut mieux qu'un SL évitable.",
-                    "La patience paye plus que l'impatience : j'attends la vraie validation."
-                ],
-                impatience: [
-                    "La patience paye plus que l'impatience — je laisse le marché finir de parler.",
-                    "Le but est de se prendre le moins de SL possible : pas d'entrée à l'arrache."
-                ],
-                revenge: [
-                    "Croire en moi et en la proba, ne pas aller contre ma lucidité après une perte.",
-                    "Je préfère trader quand c'est clair : zéro revanche, je remets les compteurs à zéro."
-                ],
-                stress: [
-                    "Je ralentis : le but est de se prendre le moins de SL possible à froid.",
-                    "La patience paye plus que l'impatience : si la tension monte, je réduis."
-                ],
-                tilt: [
-                    "Je coupe l'élan émotionnel : croire en moi et en la proba, pas en la colère.",
-                    "Je préfère trader quand c'est clair — jamais sous l'effet du tilt."
-                ],
-                plan_broken: [
-                    "Je préfère trader quand c'est clair et strictement aligné avec mon plan.",
-                    "Croire en moi et en la proba, ne pas aller contre mes règles de base."
-                ],
-                overtrading: [
-                    "Le but est de se prendre le moins de SL possible : moins de clics, plus de qualité.",
-                    "La patience paye plus que l'impatience : je protège mon énergie de session."
-                ],
-                bad_sizing: [
-                    "Le but est de se prendre le moins de SL possible avec une taille qui me laisse calme.",
-                    "Croire en moi et en la proba : le sizing reste proportionné au risque réel."
-                ],
-                early_entry: [
-                    "Je préfère trader quand c'est clair : j'attends la confirmation au lieu d'anticiper.",
-                    "La patience paye plus que l'impatience — pas de devinette sur la bougie."
-                ],
-                not_daring: [
-                    "Croire en moi et en la proba : quand le setup est clair, j'assume mon exécution.",
-                    "Je préfère trader quand c'est clair, sans hésiter sur mes critères valides."
-                ],
-                focus_discretionary: [
-                    "Je préfère trader quand c'est clair et objectif, loin de l'improvisation.",
-                    "Croire en moi et en la proba, ne pas aller contre la structure."
-                ],
-                not_focused_enough: [
-                    "Je préfère trader quand c'est clair : si l'attention baisse, je lève le pied.",
-                    "La patience paye plus que l'impatience — focus plein ou pas de clic."
-                ]
-            },
-            positive: [
-                "Croire en moi et en la proba : je garde ce qui a fonctionné cette semaine.",
-                "Je préfère trader quand c'est clair — et mes bons réflexes le prouvent.",
-                "La patience paye plus que l'impatience : je capitalise sur ma régularité.",
-                "Le but est de se prendre le moins de SL possible : ma discipline paie."
-            ],
-            noTrade: [
-                "Je préfère trader quand c'est clair : savoir ne rien faire est déjà un bon trade.",
-                "Le but est de se prendre le moins de SL possible — le no-trade protège mon capital.",
-                "La patience paye plus que l'impatience : un marché flou mérite mon silence.",
-                "Croire en moi et en la proba, ne pas aller contre l'absence d'avantage."
-            ]
+        const ERROR_LABEL_MAP = {
+            fomo: 'FOMO',
+            revenge: 'Revenge',
+            impatience: 'Impatience',
+            stress: 'Stress',
+            greed: 'Gourmandise',
+            tilt: 'Tilt',
+            focus_pnl: 'Focus sur PnL',
+            focus_discretionary: 'Focus discrétionnaire',
+            not_focused_enough: 'Pas assez concentré',
+            plan_broken: 'Non-respect du plan',
+            overtrading: 'Overtrading',
+            bad_sizing: 'Non-respect du sizing',
+            early_entry: 'Entrée anticipée',
+            not_daring: 'Ne pas oser'
         };
+
+        const ERROR_ANTIDOTE_ACTIONS = {
+            revenge: {
+                antidote: "Couper immédiatement l'écran après un SL et imposer une pause de 15 minutes",
+                action: "Fermer les graphiques dès la 2e perte consécutive et noter ton état avant de rouvrir."
+            },
+            tilt: {
+                antidote: "Coupure nette à chaud & débriefing du déclencheur",
+                action: "Appliquer la règle zéro clic pendant 20 minutes dès que l'émotion monte."
+            },
+            fomo: {
+                antidote: "Attendre la clôture et le retest sur zone clé",
+                action: "Interdire toute entrée sur une bougie déjà lancée sans retour sur niveau."
+            },
+            impatience: {
+                antidote: "Laisser le prix valider la structure avant d'engager",
+                action: "Compter 3 respirations avant chaque clic et vérifier ton plan."
+            },
+            greed: {
+                antidote: "Protéger le gain latent et respecter le TP prévu",
+                action: "Prendre un partiel sur zone ou déplacer le SL selon le plan au lieu d'espérer plus."
+            },
+            focus_pnl: {
+                antidote: "Masquer le PnL latent pendant la session",
+                action: "Trader uniquement la structure, le risque en ticks/points et la validation."
+            },
+            focus_discretionary: {
+                antidote: "Revenir aux critères objectifs du modèle",
+                action: "Ne valider un trade que si au moins 2 critères du plan sont cochés."
+            },
+            not_focused_enough: {
+                antidote: "Recharger l'attention ou passer en observation",
+                action: "Réduire la taille de moitié ou couper la session si l'attention décroît."
+            },
+            plan_broken: {
+                antidote: "Réalignement strict sur le plan écrit",
+                action: "Refuser tout trade hors setup même si le mouvement semble évident."
+            },
+            overtrading: {
+                antidote: "Plafonner le volume de trades par session",
+                action: "Fixer un maximum strict de trades et stopper dès la limite atteinte."
+            },
+            bad_sizing: {
+                antidote: "Verrouiller la taille de lot au risque fixe",
+                action: "Calculer le sizing avant l'entrée et ne jamais l'augmenter après une perte."
+            },
+            early_entry: {
+                antidote: "Validation complète de la cassure / réaction",
+                action: "Attendre la confirmation finale au lieu d'anticiper le retournement."
+            },
+            not_daring: {
+                antidote: "Confiance statistique sur setup valide",
+                action: "Exécuter la taille prévue sur le prochain A+ setup sans hésiter."
+            },
+            stress: {
+                antidote: "Apaisement physiologique & baisse de pression",
+                action: "Réduire l'exposition et vérifier que le SL correspond à ta tolérance réelle."
+            }
+        };
+
+        const POSITIVE_LABEL_MAP = {
+            patient: 'Patient',
+            close_charts_revenge: 'Close les charts malgré l’envie de revenge',
+            accept_sl: 'Assumer son SL',
+            accept_error: 'Assumer son erreur',
+            think_proba: 'Penser en proba',
+            think_pct_rr: 'Penser pourcentage / RR',
+            execution: 'Exécution',
+            plan_respected: 'Respect du plan',
+            good_sizing: 'Respect du sizing',
+            wait_confirmation: 'Attente de confirmation'
+        };
+
+        const NO_TRADE_PHRASE_POOL = [
+            "Je préfère trader quand c'est clair.",
+            "Le but est de se prendre le moins de SL possible.",
+            "La patience paye plus que l'impatience.",
+            "Croire en moi et en la proba, ne pas aller contre.",
+            "Un marché flou mérite mon silence : pas de clic sans avantage net.",
+            "Savoir ne rien faire aujourd'hui, c'est déjà protéger mon capital pour demain.",
+            "Moins de trades forcés, plus de clarté : le no-trade est une position à part entière.",
+            "Rester en dehors quand la structure hésite, c'est garder la tête froide."
+        ];
 
         function hashSeed(str) {
             let h = 2166136261;
@@ -2258,7 +2341,7 @@
         }
 
         function pickTwoPhrases(pool, seedStr) {
-            const list = Array.isArray(pool) && pool.length ? pool : WEEKLY_PHRASE_BANK.noTrade;
+            const list = Array.isArray(pool) && pool.length ? pool : NO_TRADE_PHRASE_POOL;
             if (list.length === 1) return [list[0], list[0]];
             const h = hashSeed(seedStr);
             const i1 = h % list.length;
@@ -2267,21 +2350,48 @@
         }
 
         function buildWeeklyPhraseMessages(weekKey, prevWeekAgg, prevTiltNotifications) {
-            const topErrEntry = Object.entries(prevWeekAgg.errCounts || {})
-                .sort((a, b) => b[1] - a[1])[0];
-            const topErrId = topErrEntry ? topErrEntry[0] : null;
-            const errorPool = (topErrId && WEEKLY_PHRASE_BANK.antidoteError[topErrId])
-                ? WEEKLY_PHRASE_BANK.antidoteError[topErrId]
-                : Object.values(WEEKLY_PHRASE_BANK.antidoteError).flat();
+            const rankedErrors = Object.entries(prevWeekAgg.errCounts || {})
+                .filter(([, cnt]) => cnt > 0)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 2);
 
-            const errPhrases = pickTwoPhrases(errorPool, `err_${weekKey}_${topErrId || 'none'}`);
-            const posPhrases = pickTwoPhrases(WEEKLY_PHRASE_BANK.positive, `pos_${weekKey}_${prevWeekAgg.totalPositives || 0}`);
-            const noTradePhrases = pickTwoPhrases(WEEKLY_PHRASE_BANK.noTrade, `nt_${weekKey}_${prevTiltNotifications.length || 0}`);
+            const errorBlocks = rankedErrors.map(([errId, cnt]) => {
+                const label = ERROR_LABEL_MAP[errId] || errId;
+                const info = ERROR_ANTIDOTE_ACTIONS[errId] || {
+                    antidote: "Revenir au cadre strict du plan",
+                    action: "Identifier le déclencheur exact et appliquer une pause avant le trade suivant."
+                };
+                return {
+                    errId,
+                    label,
+                    count: cnt,
+                    headline: `Tu as beaucoup ${label.toLowerCase()} (${cnt}×)`,
+                    antidote: info.antidote,
+                    action: info.action
+                };
+            });
+
+            const rankedPositives = Object.entries(prevWeekAgg.posCounts || {})
+                .filter(([, cnt]) => cnt > 0)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 2);
+
+            const positiveLines = rankedPositives.map(([posId, cnt]) => {
+                const label = POSITIVE_LABEL_MAP[posId] || posId;
+                if (posId === 'patient') return `Tu as été bien patient (${cnt}×).`;
+                if (posId === 'accept_error') return `Tu as assumé ton erreur (${cnt}×).`;
+                if (posId === 'accept_sl') return `Tu as assumé ton SL (${cnt}×).`;
+                return `Point fort : ${label} (${cnt}×).`;
+            });
+
+            const noTradePhrases = pickTwoPhrases(
+                NO_TRADE_PHRASE_POOL,
+                `nt_${weekKey}_${prevTiltNotifications.length || 0}_${prevWeekAgg.totalErrors || 0}`
+            );
 
             return {
-                topErrLabel: topErrId ? (DISC_ERROR_GROUPS.flatMap(g => g.items).find(i => i.id === topErrId)?.label || topErrId) : 'Aucune erreur',
-                errPhrases,
-                posPhrases,
+                errorBlocks,
+                positiveLines,
                 noTradePhrases
             };
         }
@@ -2333,21 +2443,33 @@
             const prevTiltNotifications = collectTiltNotificationsForWeek(prevWeekKeys);
             const msgs = buildWeeklyPhraseMessages(prevWeekKeys[0], prevWeekAgg, prevTiltNotifications);
 
+            const errCardHTML = msgs.errorBlocks.length > 0
+                ? msgs.errorBlocks.map(eb => `
+                    <div class="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/25 space-y-0.5">
+                        <p class="text-xs font-black text-rose-200">${escapeHtml(eb.headline)}</p>
+                        <p class="text-[11px] font-semibold text-neutral-200">Antidote : ${escapeHtml(eb.antidote)}</p>
+                        <p class="text-[11px] font-bold text-gold-300">Action : ${escapeHtml(eb.action)}</p>
+                    </div>
+                `).join('')
+                : `<p class="text-xs font-semibold text-neutral-400">Aucune erreur dominante relevée sur la semaine passée.</p>`;
+
+            const posCardHTML = msgs.positiveLines.length > 0
+                ? msgs.positiveLines.map(line => `<p class="text-xs font-bold text-emerald-100 leading-relaxed">• ${escapeHtml(line)}</p>`).join('')
+                : `<p class="text-xs font-semibold text-neutral-400">Aucun comportement positif coché sur la semaine passée.</p>`;
+
             if (weeklyObjEl) {
                 weeklyObjEl.innerHTML = `
                     <div class="border-b border-gold-500/20 pb-3">
                         <p class="text-sm font-black uppercase tracking-widest text-gold-400">Semaine passée (${prevWeekRangeLabel})</p>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                        <div class="p-3.5 rounded-xl bg-black/50 border border-rose-500/30 space-y-1.5">
-                            <p class="text-[10px] font-black uppercase tracking-wider text-rose-300">Erreur / Antidote (${escapeHtml(msgs.topErrLabel)})</p>
-                            <p class="text-xs font-bold text-neutral-100 leading-relaxed">• ${escapeHtml(msgs.errPhrases[0])}</p>
-                            <p class="text-xs font-bold text-neutral-100 leading-relaxed">• ${escapeHtml(msgs.errPhrases[1])}</p>
+                        <div class="p-3.5 rounded-xl bg-black/50 border border-rose-500/30 space-y-2">
+                            <p class="text-[10px] font-black uppercase tracking-wider text-rose-300">Erreurs (Top 2) • Antidote & Action</p>
+                            ${errCardHTML}
                         </div>
                         <div class="p-3.5 rounded-xl bg-black/50 border border-emerald-500/30 space-y-1.5">
-                            <p class="text-[10px] font-black uppercase tracking-wider text-emerald-300">Message Positif</p>
-                            <p class="text-xs font-bold text-neutral-100 leading-relaxed">• ${escapeHtml(msgs.posPhrases[0])}</p>
-                            <p class="text-xs font-bold text-neutral-100 leading-relaxed">• ${escapeHtml(msgs.posPhrases[1])}</p>
+                            <p class="text-[10px] font-black uppercase tracking-wider text-emerald-300">Comportements Positifs</p>
+                            ${posCardHTML}
                         </div>
                         <div class="p-3.5 rounded-xl bg-black/50 border border-sky-500/30 space-y-1.5">
                             <p class="text-[10px] font-black uppercase tracking-wider text-sky-300">No Trade</p>
@@ -2524,6 +2646,7 @@
                     DISC_POSITIVE_GROUPS,
                     dayAgg.posCounts
                 );
+            renderReviewCard();
         }
 
         // ==========================================
@@ -3453,7 +3576,7 @@
         }
 
         // ==========================================
-        // MOTEUR MES ROUTINES (TRACKER 2027 + VOLET ALARMES/TASKS)
+        // MOTEUR MES ROUTINES (TRACKER 2027 + ALARMES RÉCURRENTES)
         // ==========================================
         const RT_MOIS = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
         const RT_JOURS = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
@@ -3471,17 +3594,25 @@
         function ensureRoutineState() {
             if (!appData.routineTracker || typeof appData.routineTracker !== 'object') {
                 appData.routineTracker = {
-                    name: 'Boris',
                     habits: [
-                        { id: 1, n: 'Préparation Session', e: '🎯' },
-                        { id: 2, n: 'Journal & Risque', e: '🛡️' },
-                        { id: 3, n: 'Débriefing', e: '📝' }
+                        { id: 1, n: 'Préparation Session', e: '🎯', alarm: { enabled: false, time: '08:45', repeat: 'weekdays', date: '', days: [1,2,3,4,5] } },
+                        { id: 2, n: 'Journal & Risque', e: '🛡️', alarm: { enabled: false, time: '', repeat: 'none', date: '', days: [1,2,3,4,5] } },
+                        { id: 3, n: 'Débriefing', e: '📝', alarm: { enabled: false, time: '', repeat: 'none', date: '', days: [1,2,3,4,5] } }
                     ],
                     cells: {},
                     com: {},
-                    next: 4
+                    next: 4,
+                    hideWeekends: false
                 };
             }
+            if (appData.routineTracker.hideWeekends === undefined) appData.routineTracker.hideWeekends = false;
+            if (!Array.isArray(appData.routineTracker.habits)) appData.routineTracker.habits = [];
+            appData.routineTracker.habits.forEach(h => {
+                if (!h.alarm || typeof h.alarm !== 'object') {
+                    h.alarm = { enabled: false, time: '', repeat: 'none', date: '', days: [1,2,3,4,5] };
+                }
+            });
+
             if (!appData.routineTasks || typeof appData.routineTasks !== 'object') {
                 appData.routineTasks = {
                     drawerOpen: false,
@@ -3489,17 +3620,7 @@
                         { id: 'sessions', name: 'Sessions & Alarmes' },
                         { id: 'prep', name: 'Pré-Marché' }
                     ],
-                    items: [
-                        {
-                            id: 'task_s1',
-                            folderId: 'sessions',
-                            title: 'Alerte Session S1',
-                            dateKey: toLocalIsoDate(),
-                            time: '09:00',
-                            done: false,
-                            alarmEnabled: true
-                        }
-                    ]
+                    items: []
                 };
             }
             if (!Array.isArray(appData.routineTasks.folders) || appData.routineTasks.folders.length === 0) {
@@ -3538,6 +3659,14 @@
             appData.routineTasks.drawerOpen = !appData.routineTasks.drawerOpen;
             saveData();
             renderRoutineTasksDrawer();
+        }
+
+        function toggleRoutineWeekends() {
+            ensureRoutineState();
+            appData.routineTracker.hideWeekends = !appData.routineTracker.hideWeekends;
+            saveData();
+            renderRoutineTracker();
+            showToast(appData.routineTracker.hideWeekends ? 'Sam/Dim masqués' : 'Sam/Dim affichés');
         }
 
         function rtNeed(n) { return 100 + (n - 1) * 50; }
@@ -3590,9 +3719,105 @@
         function addRoutineHabit() {
             ensureRoutineState();
             const S = appData.routineTracker;
-            S.habits.push({ id: S.next++, n: 'Nouvelle habitude', e: '⭐' });
+            S.habits.push({
+                id: S.next++,
+                n: 'Nouvelle tâche',
+                e: '⭐',
+                alarm: { enabled: false, time: '', repeat: 'none', date: '', days: [1,2,3,4,5] }
+            });
             saveData();
             renderRoutineTracker();
+        }
+
+        function renameRoutineHabitInline(habitId, nextName) {
+            ensureRoutineState();
+            const h = appData.routineTracker.habits.find(x => x.id === habitId);
+            if (!h) return;
+            h.n = String(nextName || '').trim() || 'Tâche';
+            saveData();
+        }
+
+        function openHabitAlarmModal(habitId) {
+            ensureRoutineState();
+            const h = appData.routineTracker.habits.find(x => x.id === habitId);
+            if (!h) return;
+            const al = h.alarm || { enabled: false, time: '', repeat: 'none', date: '', days: [1,2,3,4,5] };
+
+            document.getElementById('alarmHabitId').value = String(h.id);
+            document.getElementById('alarmHabitEmoji').value = h.e || '⭐';
+            document.getElementById('alarmHabitTitle').value = h.n || '';
+            document.getElementById('alarmHabitTime').value = al.time || '';
+            document.getElementById('alarmHabitRepeat').value = al.repeat || 'none';
+            document.getElementById('alarmHabitDate').value = al.date || toLocalIsoDate();
+            document.getElementById('alarmHabitEnabled').checked = Boolean(al.enabled);
+
+            const daysSet = new Set(Array.isArray(al.days) ? al.days : [1,2,3,4,5]);
+            document.querySelectorAll('.alarm-day-chip').forEach(btn => {
+                const dNum = Number(btn.dataset.day);
+                const active = daysSet.has(dNum);
+                btn.className = active
+                    ? "alarm-day-chip py-2 rounded-lg border text-xs font-black border-sky-400 bg-sky-500/20 text-sky-200"
+                    : "alarm-day-chip py-2 rounded-lg border text-xs font-black border-neutral-700 bg-dark-900 text-neutral-400";
+            });
+
+            toggleCustomAlarmDaysBox();
+            const modal = document.getElementById('habitAlarmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeHabitAlarmModal() {
+            const modal = document.getElementById('habitAlarmModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function toggleCustomAlarmDaysBox() {
+            const rep = document.getElementById('alarmHabitRepeat')?.value || 'none';
+            document.getElementById('alarmOnceDateBox')?.classList.toggle('hidden', rep !== 'once');
+            document.getElementById('alarmCustomDaysBox')?.classList.toggle('hidden', rep !== 'custom');
+        }
+
+        function toggleAlarmDayChip(btn) {
+            const isActive = btn.className.includes('bg-sky-500/20');
+            btn.className = isActive
+                ? "alarm-day-chip py-2 rounded-lg border text-xs font-black border-neutral-700 bg-dark-900 text-neutral-400"
+                : "alarm-day-chip py-2 rounded-lg border text-xs font-black border-sky-400 bg-sky-500/20 text-sky-200";
+        }
+
+        function saveHabitAlarmModal() {
+            ensureRoutineState();
+            const id = Number(document.getElementById('alarmHabitId').value);
+            const h = appData.routineTracker.habits.find(x => x.id === id);
+            if (!h) return;
+
+            const chosenDays = Array.from(document.querySelectorAll('.alarm-day-chip'))
+                .filter(btn => btn.className.includes('bg-sky-500/20'))
+                .map(btn => Number(btn.dataset.day));
+
+            saveStateForUndo();
+            h.e = (document.getElementById('alarmHabitEmoji').value || '⭐').trim();
+            h.n = (document.getElementById('alarmHabitTitle').value || 'Tâche').trim();
+            h.alarm = {
+                enabled: Boolean(document.getElementById('alarmHabitEnabled').checked),
+                time: document.getElementById('alarmHabitTime').value || '',
+                repeat: document.getElementById('alarmHabitRepeat').value || 'none',
+                date: document.getElementById('alarmHabitDate').value || '',
+                days: chosenDays.length > 0 ? chosenDays : [1,2,3,4,5]
+            };
+
+            saveData();
+            closeHabitAlarmModal();
+            renderRoutineTracker();
+            renderRoutineTasksDrawer();
+            showToast('Alarme & tâche enregistrées');
+        }
+
+        function formatAlarmBadge(h) {
+            const al = h.alarm;
+            if (!al || !al.enabled || !al.time) return '';
+            const repMap = { daily: 'Tous les jours', weekdays: 'Lun-Ven', once: al.date || 'Date', custom: 'Perso' };
+            return `<div class="mt-1"><span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 text-[9px] font-black tabular-nums">⏰ ${escapeHtml(al.time)} · ${escapeHtml(repMap[al.repeat] || '')}</span></div>`;
         }
 
         function renderRoutineTracker() {
@@ -3607,13 +3832,15 @@
             const editBtn = document.getElementById('rtEditBtn');
             if (editBtn) editBtn.textContent = rtEditMode ? '✓ Terminé' : '✎ Modifier';
 
+            const wkBtn = document.getElementById('rtWeekendBtn');
+            if (wkBtn) wkBtn.textContent = S.hideWeekends ? 'Afficher Sam/Dim' : 'Masquer Sam/Dim';
+
             const banner = document.getElementById('rtSystemBanner');
             if (banner) {
                 banner.innerHTML = `
                     <div class="flex items-center gap-3">
                         <div class="w-14 h-14 rounded-2xl border-2 flex items-center justify-center text-2xl font-black" style="border-color:${RT_RANK_COLORS[rk[1]]};color:${RT_RANK_COLORS[rk[1]]}">${rk[1]}</div>
                         <div>
-                            <p class="text-[10px] font-black uppercase tracking-widest text-sky-400">[ SYSTÈME ] ${escapeHtml(S.name || 'Boris')}</p>
                             <p class="text-sm font-black text-white">Rang ${rk[1]} · ${rk[2]} — NIV. ${C.lv}</p>
                             <div class="w-52 h-2 bg-black/50 rounded-full overflow-hidden mt-1.5">
                                 <div class="h-full bg-sky-400" style="width:${Math.min(100, (C.r / nd) * 100)}%"></div>
@@ -3641,7 +3868,13 @@
             const nDays = new Date(Y, Mo + 1, 0).getDate();
             const startDay = Y == 2026 ? 21 : 1;
             const pad2 = n => String(n).padStart(2, '0');
-            const keys = Array.from({ length: nDays - startDay + 1 }, (_, i) => `${Y}-${pad2(Mo + 1)}-${pad2(startDay + i)}`);
+            const keys = Array.from({ length: nDays - startDay + 1 }, (_, i) => `${Y}-${pad2(Mo + 1)}-${pad2(startDay + i)}`)
+                .filter(k => {
+                    if (!S.hideWeekends) return true;
+                    const w = new Date(k + 'T12:00:00').getDay();
+                    return w !== 0 && w !== 6;
+                });
+
             const scores = keys.map(rtScore).filter(v => v !== null);
             const avgScore = scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : null;
 
@@ -3652,9 +3885,13 @@
             if (!tb) return;
 
             let head = `<thead class="bg-dark-800 text-neutral-400"><tr><th class="p-2.5">Score</th><th class="p-2.5 text-left">Jour</th>${S.habits.map(h => `
-                <th class="p-2.5">
-                    <div class="font-black text-white">${escapeHtml(h.e || '⭐')} ${escapeHtml(h.n)}</div>
-                    ${rtEditMode ? `<button type="button" onclick="deleteRoutineHabit(${h.id})" class="text-[10px] text-rose-400 mt-1">Supprimer</button>` : ''}
+                <th class="p-2.5 min-w-[140px]">
+                    ${rtEditMode
+                        ? `<input type="text" value="${escapeHtml(h.n)}" onchange="renameRoutineHabitInline(${h.id}, this.value)" class="w-full px-2 py-1 text-xs font-black text-white text-center">`
+                        : `<button type="button" onclick="openHabitAlarmModal(${h.id})" title="Cliquer pour paramétrer l'alarme et le titre" class="font-black text-white hover:text-sky-300 transition">${escapeHtml(h.e || '⭐')} ${escapeHtml(h.n)}</button>`
+                    }
+                    ${formatAlarmBadge(h)}
+                    ${rtEditMode ? `<button type="button" onclick="deleteRoutineHabit(${h.id})" class="text-[10px] text-rose-400 mt-1 block mx-auto">Supprimer</button>` : ''}
                 </th>
             `).join('')}</tr></thead><tbody>`;
 
@@ -3830,9 +4067,10 @@
                 folderSel.innerHTML = T.folders.map(f => `<option value="${escapeHtml(f.id)}">${escapeHtml(f.name)}</option>`).join('');
             }
 
-            const activeAlarmsCount = T.items.filter(i => !i.done && i.alarmEnabled && i.time).length;
+            const habitAlarmsCount = (appData.routineTracker.habits || []).filter(h => h.alarm && h.alarm.enabled && h.alarm.time).length;
+            const taskAlarmsCount = T.items.filter(i => !i.done && i.alarmEnabled && i.time).length;
             const badgeEl = document.getElementById('alarmBadgeCount');
-            if (badgeEl) badgeEl.textContent = String(activeAlarmsCount);
+            if (badgeEl) badgeEl.textContent = String(habitAlarmsCount + taskAlarmsCount);
 
             const listEl = document.getElementById('routineTaskFoldersList');
             if (!listEl) return;
@@ -3871,6 +4109,17 @@
             }).join('');
         }
 
+        function doesHabitAlarmMatchNow(h, now, todayKey, hhmm) {
+            const al = h.alarm;
+            if (!al || !al.enabled || !al.time || al.time !== hhmm) return false;
+            const dow = now.getDay();
+            if (al.repeat === 'daily') return true;
+            if (al.repeat === 'weekdays') return dow >= 1 && dow <= 5;
+            if (al.repeat === 'once') return al.date === todayKey;
+            if (al.repeat === 'custom') return Array.isArray(al.days) && al.days.includes(dow);
+            return false;
+        }
+
         function startAlarmMonitor() {
             if (alarmMonitorTimer) clearInterval(alarmMonitorTimer);
             const check = () => {
@@ -3878,10 +4127,24 @@
                 const now = new Date();
                 const todayKey = toLocalIsoDate(now);
                 const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+                (appData.routineTracker.habits || []).forEach(h => {
+                    if (doesHabitAlarmMatchNow(h, now, todayKey, hhmm)) {
+                        const fireKey = `habit_${h.id}_${todayKey}_${hhmm}`;
+                        if (firedAlarmKeys.has(fireKey)) return;
+                        firedAlarmKeys.add(fireKey);
+                        playAlarmBeep();
+                        showToast(`⏰ Alarme : ${h.n}`);
+                        if ('Notification' in window && Notification.permission === 'granted') {
+                            try { new Notification('Vision Capital — Routine', { body: `${h.n} (${hhmm})` }); } catch (e) {}
+                        }
+                    }
+                });
+
                 appData.routineTasks.items.forEach(it => {
                     if (it.done || !it.alarmEnabled || !it.time) return;
                     if ((it.dateKey || todayKey) === todayKey && it.time === hhmm) {
-                        const fireKey = `${it.id}_${todayKey}_${hhmm}`;
+                        const fireKey = `task_${it.id}_${todayKey}_${hhmm}`;
                         if (firedAlarmKeys.has(fireKey)) return;
                         firedAlarmKeys.add(fireKey);
                         playAlarmBeep();
