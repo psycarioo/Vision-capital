@@ -2374,13 +2374,15 @@
             const rankedPositives = Object.entries(prevWeekAgg.posCounts || {})
                 .filter(([, cnt]) => cnt > 0)
                 .sort((a, b) => b[1] - a[1])
-                .slice(0, 2);
+                .slice(0, 4);
 
             const positiveLines = rankedPositives.map(([posId, cnt]) => {
                 const label = POSITIVE_LABEL_MAP[posId] || posId;
                 if (posId === 'patient') return `Tu as été bien patient (${cnt}×).`;
                 if (posId === 'accept_error') return `Tu as assumé ton erreur (${cnt}×).`;
                 if (posId === 'accept_sl') return `Tu as assumé ton SL (${cnt}×).`;
+                if (posId === 'plan_respected') return `Plan respecté avec rigueur (${cnt}×).`;
+                if (posId === 'good_sizing') return `Sizing maîtrisé sans excès (${cnt}×).`;
                 return `Point fort : ${label} (${cnt}×).`;
             });
 
@@ -2462,19 +2464,19 @@
                     <div class="border-b border-gold-500/20 pb-3">
                         <p class="text-sm font-black uppercase tracking-widest text-gold-400">Semaine passée (${prevWeekRangeLabel})</p>
                     </div>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                        <div class="p-3.5 rounded-xl bg-black/50 border border-rose-500/30 space-y-2">
-                            <p class="text-[10px] font-black uppercase tracking-wider text-rose-300">Erreurs (Top 2) • Antidote & Action</p>
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+                        <div class="lg:col-span-6 p-4 md:p-5 rounded-xl bg-black/55 border border-rose-500/40 space-y-2.5 shadow-[0_0_20px_rgba(244,63,94,0.08)]">
+                            <p class="text-[11px] font-black uppercase tracking-wider text-rose-300">Erreurs (Top 2) • Antidote & Action</p>
                             ${errCardHTML}
                         </div>
-                        <div class="p-3.5 rounded-xl bg-black/50 border border-emerald-500/30 space-y-1.5">
+                        <div class="lg:col-span-3 p-3 rounded-xl bg-black/45 border border-emerald-500/30 space-y-1.5 text-[11px]">
                             <p class="text-[10px] font-black uppercase tracking-wider text-emerald-300">Comportements Positifs</p>
                             ${posCardHTML}
                         </div>
-                        <div class="p-3.5 rounded-xl bg-black/50 border border-sky-500/30 space-y-1.5">
+                        <div class="lg:col-span-3 p-3 rounded-xl bg-black/45 border border-sky-500/30 space-y-1.5 text-[11px]">
                             <p class="text-[10px] font-black uppercase tracking-wider text-sky-300">No Trade</p>
-                            <p class="text-xs font-bold text-neutral-100 leading-relaxed">• ${escapeHtml(msgs.noTradePhrases[0])}</p>
-                            <p class="text-xs font-bold text-neutral-100 leading-relaxed">• ${escapeHtml(msgs.noTradePhrases[1])}</p>
+                            <p class="text-[11px] font-bold text-neutral-100 leading-snug">• ${escapeHtml(msgs.noTradePhrases[0])}</p>
+                            <p class="text-[11px] font-bold text-neutral-100 leading-snug">• ${escapeHtml(msgs.noTradePhrases[1])}</p>
                         </div>
                     </div>
                 `;
