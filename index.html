@@ -320,11 +320,7 @@
                             Aujourd'hui
                         </button>
 
-                        <select id="calStrategyFilter" onchange="setCalendarStrategyFilter(this.value)" class="discreet-select ml-1">
-                            <option value="ALL">Vue : IB + ORB</option>
-                            <option value="IB">Vue : IB seul</option>
-                            <option value="ORB">Vue : ORB seul</option>
-                        </select>
+
                     </div>
 
                     <button type="button" onclick="openBatchPnlModal()" class="bg-gold-500 hover:bg-gold-600 text-black font-black text-sm px-4 py-2.5 rounded-xl transition shadow-lg flex items-center gap-2">
@@ -5782,15 +5778,13 @@
             renderCalendar();
         }
 
-        function matchesCalendarStrategy(item) {
-            const filter = appData.calendarStrategyFilter || 'ALL';
-            if (filter === 'ALL') return true;
-            return resolveItemStrategy(item) === filter;
+        function matchesCalendarStrategy(_item) {
+            return true;
         }
 
         function renderCalendar() {
             const filterSelect = document.getElementById('calStrategyFilter');
-            const stratFilter = appData.calendarStrategyFilter || 'ALL';
+            const stratFilter = 'ALL';
             if (filterSelect) filterSelect.value = stratFilter;
 
             const container = document.getElementById('calendarDays');
