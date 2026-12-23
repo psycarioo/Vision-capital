@@ -5713,6 +5713,42 @@
                 pnlByDate[key].push(entry);
             });
 
+            const tiltByDate = {};
+            Object.entries(appData.disciplineLogs || {}).forEach(([dk, raw]) => {
+                if (!raw || typeof raw !== 'object') return;
+                const sessions = raw.sessions || {};
+                const hasTilt = DISC_SESSION_KEYS.some(sk => {
+                    const s = sessions[sk];
+                    return s && Array.isArray(s.errors) && s.errors.includes('tilt');
+                });
+                const reviews = raw.reviews || {};
+                const hasReviewTilt = DISC_SESSION_KEYS.some(sk => {
+                    const rv = reviews[sk];
+                    return rv && rv.execution && Boolean(rv.execution.tilted);
+                });
+                if (hasTilt || hasReviewTilt) tiltByDate[dk] = true;
+            });
+
+            const blownByDate = {};
+            appData.archives.filter(matchesCalendarStrategy).forEach(arc => {
+                const st = (arc.status || 'Perdu').toLowerCase();
+                if (st !== 'perdu') return;
+                const key = arc.dateKey || normalizeDateKey(arc.date);
+                blownByDate[key] = (blownByDate[key] || 0) + 1;
+            });
+
+            const fundedByDate = {};
+            appData.fundedEvents.filter(matchesCalendarStrategy).forEach(fe => {
+                const key = fe.dateKey || normalizeDateKey(fe.date);
+                fundedByDate[key] = (fundedByDate[key] || 0) + 1;
+            });
+            appData.archives.filter(matchesCalendarStrategy).forEach(arc => {
+                const st = (arc.status || 'Perdu').toLowerCase();
+                if (st !== 'funded') return;
+                const key = arc.dateKey || normalizeDateKey(arc.date);
+                fundedByDate[key] = (fundedByDate[key] || 0) + 1;
+            });
+
             const refMonday = (year === today.getFullYear() && month === today.getMonth())
                 ? getMondayOfDate(today)
                 : getMondayOfDate(new Date(year, month, 1));
@@ -5767,15 +5803,20 @@
 
                     let fullWeekPct = 0;
                     let fullWeekTradedDays = 0;
+                    let weekBlownCount = 0;
+                    let weekFundedCount = 0;
 
                     for (let fullOffset = 0; fullOffset < 7; fullOffset++) {
                         const fDate = new Date(iterMonday.getFullYear(), iterMonday.getMonth(), iterMonday.getDate() + fullOffset);
-                        const fEntries = pnlByDate[toLocalIsoDate(fDate)] || [];
+                        const fKey = toLocalIsoDate(fDate);
+                        const fEntries = pnlByDate[fKey] || [];
                         const fPct = fEntries.reduce((s, e) => s + computeEntryAccountPct(e), 0);
                         if (fEntries.length > 0 && Math.abs(fPct) > 0.00001) {
                             fullWeekPct += fPct;
                             fullWeekTradedDays++;
                         }
+                        weekBlownCount += (blownByDate[fKey] || 0);
+                        weekFundedCount += (fundedByDate[fKey] || 0);
                     }
 
                     for (let dOffset = 0; dOffset < 5; dOffset++) {
@@ -5791,6 +5832,7 @@
                         if (isCurrentRealWeek) classes += ' current-week';
                         if (dateStr === todayStr) classes += ' today-ring';
 
+                        const hasDayTilt = Boolean(tiltByDate[dateStr]);
                         let bodyHTML = `<span class="text-[11px] text-neutral-700 font-semibold">—</span>`;
                         if (dayEntries.length > 0 && Math.abs(dayPctSum) > 0.00001) {
                             const isWin = dayPctSum >= 0;
@@ -5799,8 +5841,16 @@
                             const sign = dayPctSum > 0 ? '+' : '';
 
                             bodyHTML = `
-                                <div class="mt-3">
+                                <div class="mt-2 space-y-1">
                                     <p class="tabular-nums font-black text-xl leading-tight ${color}">${sign}${dayPctSum.toFixed(2)}%</p>
+                                    ${hasDayTilt ? `<p class="text-sm font-black uppercase tracking-wider text-red-400 leading-none">TILT</p>` : ''}
+                                </div>
+                            `;
+                        } else if (hasDayTilt) {
+                            classes += ' loss';
+                            bodyHTML = `
+                                <div class="mt-2">
+                                    <p class="text-sm font-black uppercase tracking-wider text-red-400 leading-none">TILT</p>
                                 </div>
                             `;
                         }
@@ -5826,12 +5876,14 @@
 
                     container.insertAdjacentHTML('beforeend', `
                         <div class="week-summary-cell ${isCurrentRealWeek ? 'active-week' : ''}">
-                            <div class="flex justify-between items-center">
+                            <div class="flex justify-between items-center gap-1 flex-wrap">
                                 <span class="text-[10px] font-black uppercase tracking-wider ${isCurrentRealWeek ? 'text-gold-400' : 'text-neutral-500'}">S${weekIdx}</span>
-                                <span class="text-[10px] font-bold text-neutral-600">${fullWeekTradedDays}j</span>
+                                <span class="text-[9px] font-black tabular-nums text-rose-400">ruiné ${weekBlownCount}</span>
+                                <span class="text-[9px] font-black tabular-nums text-emerald-400">funded ${weekFundedCount}</span>
                             </div>
-                            <div>
+                            <div class="flex items-baseline justify-between gap-1">
                                 <p class="tabular-nums font-black text-xl leading-tight ${wColor}">${wSign}${fullWeekPct.toFixed(2)}%</p>
+                                <span class="text-[10px] font-bold text-neutral-600">${fullWeekTradedDays}j</span>
                             </div>
                         </div>
                     `);
