@@ -17,8 +17,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
-    </div>
-
+    
     <script>
         tailwind.config = {
             theme: {
@@ -468,7 +467,7 @@
                     </div>
 
                     <!-- Fiche corrective : sous-onglets Contexte | ORB/IB | Construction | Exécution -->
-                    <div class="bg-dark-800/40 border border-neutral-800 rounded-2xl p-4 md:p-5 space-y-4">
+                    <div id="reviewCardContainer" class="bg-dark-800/40 border border-neutral-800 rounded-2xl p-4 md:p-5 space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-800 pb-3">
                             <div class="flex items-center gap-2 flex-wrap">
                                 <span class="text-[10px] font-black uppercase tracking-widest text-gold-400 mr-1">Fiche corrective</span>
@@ -537,6 +536,8 @@
 
             
 
+
+        </div>
 
         <!-- ONGLET ICÔNE : CHECKLIST                   -->
         <!-- ========================================== -->
@@ -2524,7 +2525,6 @@
                 content.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">${renderMiniList('errors','Erreurs clés',DISC_ERROR_GROUPS,'text-rose-400','bg-rose-500/20 border-rose-500 text-rose-200')}${renderMiniList('positives','Points positifs clés',DISC_POSITIVE_GROUPS,'text-emerald-400','bg-emerald-500/20 border-emerald-500 text-emerald-200')}</div>`;
                 return;
             }
-            }
             const choices = [['bien','Bien'],['peu_mieux','Peu mieux faire'],['nimporte_quoi',"J'ai fait n'importe quoi"]];
             content.innerHTML = `
                 <div class="space-y-3">
@@ -2867,7 +2867,7 @@
             }
 
             const summaryPanel = document.getElementById('discWeekSummaryPanel');
-            const reviewBox = document.querySelector('#routine-subview-disc .bg-dark-800\/40.border-neutral-800.rounded-2xl');
+            const reviewBox = document.getElementById('reviewCardContainer');
             const gridEl = document.getElementById('discTwoColGrid');
 
             if (disciplineWeekSummaryMode) {
