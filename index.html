@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Vision Capital - Trading</title>
-    <meta name="theme-color" content="#0a0a0a">
+    <meta name="theme-color" content="#0d1117">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -24,18 +24,18 @@
                 extend: {
                     colors: {
                         gold: { 400: '#FBBF24', 500: '#D4AF37', 600: '#B49326' },
-                        dark: { 900: '#0a0a0a', 850: '#101010', 800: '#141414', 700: '#1f1f1f' }
+                        dark: { 900: '#0d1117', 850: '#11161d', 800: '#161b22', 700: '#21262d' }
                     }
                 }
             }
         }
     </script>
     <style>
-        body { background-color: #0a0a0a; color: #e5e5e5; font-family: 'Nunito', sans-serif; }
+        body { background-color: #0d1117; color: #e6edf3; font-family: 'Nunito', sans-serif; }
         .gold-gradient { background: linear-gradient(135deg, #FBBF24 0%, #D4AF37 50%, #B49326 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
         
-        .card { background-color: #141414; border: 1px solid #262626; transition: border-color 0.2s ease, box-shadow 0.2s ease; border-radius: 1.1rem; }
-        .account-row { position: relative; background-color: #141414; border: 1px solid #242424; border-radius: 1rem; transition: border-color 0.2s ease, background-color 0.2s ease; }
+        .card { background-color: #161b22; border: 1px solid #30363d; transition: border-color 0.2s ease, box-shadow 0.2s ease; border-radius: 1.1rem; }
+        .account-row { position: relative; background-color: #161b22; border: 1px solid #30363d; border-radius: 1rem; transition: border-color 0.2s ease, background-color 0.2s ease; }
         .account-row:hover { border-color: rgba(212, 175, 55, 0.55); background-color: #171717; }
         
         .account-row.funded-row {
@@ -61,10 +61,10 @@
         .icon-tab-btn.active { border-color: #D4AF37; color: #D4AF37; }
 
         input[type="text"], input[type="number"], input[type="date"], select, textarea {
-            background-color: #0a0a0a; border: 1px solid #333; color: #fff; border-radius: 0.75rem; font-family: 'Nunito', sans-serif;
+            background-color: #0d1117; border: 1px solid #333; color: #fff; border-radius: 0.75rem; font-family: 'Nunito', sans-serif;
         }
         input:focus, select:focus, textarea:focus { border-color: #D4AF37; outline: none; }
-        input[type="date"], input[type="time"] { color-scheme: dark; background-color: #0a0a0a; color: #fff; }
+        input[type="date"], input[type="time"] { color-scheme: dark; background-color: #0d1117; color: #fff; }
         input[type="date"]::-webkit-calendar-picker-indicator,
         input[type="time"]::-webkit-calendar-picker-indicator { filter: invert(0.85); cursor: pointer; }
         
@@ -130,7 +130,7 @@
             height: 20px;
             border-radius: 0.4rem;
             border: 1.5px solid #404040;
-            background-color: #0a0a0a;
+            background-color: #0d1117;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
@@ -433,6 +433,9 @@
                     <button type="button" id="subtab-tracker" onclick="switchRoutineSubTab('tracker')" class="px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider border border-neutral-800 bg-dark-800 text-neutral-400 hover:text-white transition">
                         <i class="fa-solid fa-chart-line mr-1.5"></i>Routines 2027
                     </button>
+                    <button type="button" id="subtab-challenge30" onclick="switchRoutineSubTab('challenge30')" class="px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider border border-neutral-800 bg-dark-800 text-neutral-400 hover:text-white transition">
+                        <i class="fa-solid fa-fire mr-1.5"></i>Challenge 30 jours
+                    </button>
                 </div>
 
                 </div>
@@ -543,7 +546,22 @@
                 </div>
             </div>
 
-            
+            <!-- SOUS-ONGLET C : CHALLENGE 30 JOURS -->
+            <div id="routine-subview-challenge30" class="space-y-4 hidden">
+                <div class="card p-5 bg-dark-900 border-neutral-800 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-800 pb-3">
+                        <div>
+                            <p class="text-[10px] font-black uppercase tracking-widest text-gold-400">Discipline & Execution</p>
+                            <h3 class="text-base font-black text-white">Challenge 30 jours</h3>
+                        </div>
+                        <div class="flex items-center gap-2 text-xs font-black tabular-nums">
+                            <span id="c30DoneBadge" class="px-3 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">0 / 30 validés</span>
+                            <button type="button" onclick="resetChallenge30()" class="px-3 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 transition">Reset</button>
+                        </div>
+                    </div>
+                    <div id="challenge30Grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-2.5"></div>
+                </div>
+            </div>
 
 
         </div>
@@ -2635,7 +2653,68 @@
             const content = document.getElementById('reviewTabContent');
             if (!content) return;
             if (activeReviewTab === 'context') {
-                content.innerHTML = `<div class="space-y-2"><label class="block text-xs font-black uppercase tracking-wider text-neutral-300">Analyse (${escapeHtml(label)})</label><textarea rows="4" placeholder="Note d'analyse..." oninput="updateReviewField('contextComment', this.value)" class="w-full px-3.5 py-2.5 text-sm font-semibold text-white resize-none">${escapeHtml(r.contextComment)}</textarea></div>`;
+                const ritual = getNormalizedSessionRitual(dateKey, primarySk);
+                const ev = computeSessionEvaluation(ritual);
+                const preHtml = PRE_SESSION_ITEMS.map(it => {
+                    const checked = ritual.pre.includes(it.id);
+                    return `<button type="button" onclick="toggleRitualItem('pre','${it.id}')" class="w-full px-3 py-2 rounded-lg border text-xs font-bold flex items-center justify-between transition ${checked ? 'bg-emerald-500/15 border-emerald-500/50 text-white' : 'bg-dark-900 border-neutral-800 text-neutral-400 hover:text-white'}"><span>${escapeHtml(it.label)}</span><span class="font-black">${checked ? '✓' : '○'}</span></button>`;
+                }).join('');
+
+                const postHtml = !ev.preComplete
+                    ? `<div class="p-4 rounded-xl border border-amber-500/35 bg-amber-500/10 text-xs font-bold text-amber-200">Valide d'abord les ${ev.preTotal} points de l'<strong>Avant session</strong> (${ev.preDone}/${ev.preTotal}) pour débloquer l'<strong>Après session</strong>.</div>`
+                    : POST_SESSION_SECTIONS.map(sec => `
+                        <div class="space-y-1.5">
+                            <p class="text-[11px] font-black uppercase tracking-wider text-sky-300">${escapeHtml(sec.title)}</p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-1.5">
+                                ${sec.items.map(it => {
+                                    const checked = ritual.post.includes(it.id);
+                                    return `<button type="button" onclick="toggleRitualItem('post','${it.id}')" class="px-3 py-2 rounded-lg border text-left text-xs font-bold flex items-center justify-between gap-2 transition ${checked ? 'bg-sky-500/15 border-sky-500/50 text-white' : 'bg-dark-900 border-neutral-800 text-neutral-400 hover:text-white'}"><span>${escapeHtml(it.label)}</span><span class="font-black shrink-0">${checked ? '✓' : '○'}</span></button>`;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `).join('') + `
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+                            <div>
+                                <label class="block text-[10px] font-black uppercase text-neutral-400 mb-1">Tilt — Pourquoi</label>
+                                <select onchange="updateRitualField('tiltReason', this.value)" class="w-full px-3 py-2 text-xs font-bold">
+                                    ${['calme','tension','tilt','autre'].map(opt => `<option value="${opt}" ${ritual.tiltReason === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-black uppercase text-neutral-400 mb-1">Espoir — Note pour mon site</label>
+                                <input type="text" value="${escapeHtml(ritual.hopeNote)}" oninput="updateRitualField('hopeNote', this.value)" class="w-full px-3 py-2 text-xs font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-black uppercase text-neutral-400 mb-1">Revenge — Commentaire</label>
+                                <input type="text" value="${escapeHtml(ritual.revengeComment)}" oninput="updateRitualField('revengeComment', this.value)" class="w-full px-3 py-2 text-xs font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-black uppercase text-neutral-400 mb-1">Photos graphes clés (2–3 setups)</label>
+                                <input type="text" value="${escapeHtml(ritual.chartsNote)}" oninput="updateRitualField('chartsNote', this.value)" class="w-full px-3 py-2 text-xs font-semibold">
+                            </div>
+                        </div>
+                    `;
+
+                content.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-neutral-800">
+                            <div class="text-xs font-black text-white">${escapeHtml(dateKey)} • ${escapeHtml(primarySk)}</div>
+                            <span class="px-3 py-1 rounded-lg border text-xs font-black ${ev.badgeCls}">${escapeHtml(ev.verdict)} (${ev.postDone}/${ev.postTotal})</span>
+                        </div>
+                        <div class="space-y-2">
+                            <p class="text-xs font-black uppercase tracking-wider text-emerald-300">1. Avant session (${ev.preDone}/${ev.preTotal})</p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-1.5">${preHtml}</div>
+                        </div>
+                        <div class="space-y-2.5 pt-2 border-t border-neutral-800">
+                            <p class="text-xs font-black uppercase tracking-wider text-gold-400">2. Après session — Plan & Diagnostic ORB / IB</p>
+                            ${postHtml}
+                        </div>
+                        <div class="space-y-1.5 pt-2 border-t border-neutral-800">
+                            <label class="block text-xs font-black uppercase tracking-wider text-neutral-300">Analyse libre (${escapeHtml(label)})</label>
+                            <textarea rows="3" placeholder="Note d'analyse..." oninput="updateReviewField('contextComment', this.value)" class="w-full px-3.5 py-2 text-sm font-semibold text-white resize-none">${escapeHtml(r.contextComment)}</textarea>
+                        </div>
+                    </div>
+                `;
                 return;
             }
             if (activeReviewTab === 'orbib') {
@@ -4128,25 +4207,212 @@
 
         function switchRoutineSubTab(mode) {
             const isTracker = mode === 'tracker';
+            const isC30 = mode === 'challenge30';
+            const isDisc = !isTracker && !isC30;
+
             const discView = document.getElementById('routine-subview-disc');
             const trackerView = document.getElementById('routine-subview-tracker');
+            const c30View = document.getElementById('routine-subview-challenge30');
+
+            if (discView) discView.classList.toggle('hidden', !isDisc);
+            if (trackerView) trackerView.classList.toggle('hidden', !isTracker);
+            if (c30View) c30View.classList.toggle('hidden', !isC30);
+
             const btnDisc = document.getElementById('subtab-disc');
             const btnTracker = document.getElementById('subtab-tracker');
-
-            if (discView) discView.classList.toggle('hidden', isTracker);
-            if (trackerView) trackerView.classList.toggle('hidden', !isTracker);
+            const btnC30 = document.getElementById('subtab-challenge30');
 
             if (btnDisc) {
-                btnDisc.className = isTracker
-                    ? "px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider border border-neutral-800 bg-dark-800 text-neutral-400 hover:text-white transition"
-                    : "px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider border border-gold-500 bg-gold-500/15 text-gold-400 transition";
+                btnDisc.className = isDisc
+                    ? "px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider border border-gold-500 bg-gold-500/15 text-gold-400 transition"
+                    : "px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider border border-neutral-800 bg-dark-800 text-neutral-400 hover:text-white transition";
             }
             if (btnTracker) {
                 btnTracker.className = isTracker
                     ? "px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider border border-sky-500 bg-sky-500/15 text-sky-300 transition"
                     : "px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider border border-neutral-800 bg-dark-800 text-neutral-400 hover:text-white transition";
             }
+            if (btnC30) {
+                btnC30.className = isC30
+                    ? "px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider border border-amber-500 bg-amber-500/15 text-amber-300 transition"
+                    : "px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider border border-neutral-800 bg-dark-800 text-neutral-400 hover:text-white transition";
+            }
             if (isTracker) renderRoutineTracker();
+            if (isC30) renderChallenge30();
+        }
+
+        function ensureChallenge30State() {
+            if (!Array.isArray(appData.challenge30) || appData.challenge30.length !== 30) {
+                appData.challenge30 = Array.from({ length: 30 }, (_, i) => ({
+                    day: i + 1,
+                    status: 'pending', // pending | pass | fail
+                    note: ''
+                }));
+            }
+        }
+
+        function cycleChallenge30Day(dayIdx) {
+            ensureChallenge30State();
+            saveStateForUndo();
+            const item = appData.challenge30[dayIdx];
+            if (!item) return;
+            const order = ['pending', 'pass', 'fail'];
+            item.status = order[(order.indexOf(item.status) + 1) % order.length];
+            saveData();
+            renderChallenge30();
+        }
+
+        function updateChallenge30Note(dayIdx, val) {
+            ensureChallenge30State();
+            const item = appData.challenge30[dayIdx];
+            if (!item) return;
+            item.note = val;
+            saveData();
+        }
+
+        function resetChallenge30() {
+            if (!confirm('Réinitialiser le Challenge 30 jours ?')) return;
+            saveStateForUndo();
+            appData.challenge30 = Array.from({ length: 30 }, (_, i) => ({ day: i + 1, status: 'pending', note: '' }));
+            saveData();
+            renderChallenge30();
+            showToast('Challenge 30 jours réinitialisé');
+        }
+
+        function renderChallenge30() {
+            ensureChallenge30State();
+            const grid = document.getElementById('challenge30Grid');
+            const badge = document.getElementById('c30DoneBadge');
+            if (!grid) return;
+            const passCount = appData.challenge30.filter(x => x.status === 'pass').length;
+            if (badge) badge.textContent = `${passCount} / 30 validés`;
+
+            grid.innerHTML = appData.challenge30.map((item, idx) => {
+                const stCls = item.status === 'pass'
+                    ? 'border-emerald-500/60 bg-emerald-500/10 text-emerald-300'
+                    : (item.status === 'fail'
+                        ? 'border-rose-500/60 bg-rose-500/10 text-rose-300'
+                        : 'border-neutral-800 bg-dark-800 text-neutral-300');
+                const stLbl = item.status === 'pass' ? 'Validé' : (item.status === 'fail' ? 'Raté' : 'En attente');
+                return `
+                    <div class="p-3 rounded-xl border ${stCls} space-y-2">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-xs font-black tabular-nums">J${item.day}</span>
+                            <button type="button" onclick="cycleChallenge30Day(${idx})" class="px-2 py-0.5 rounded text-[10px] font-black uppercase bg-black/40 border border-white/10 hover:bg-black/70">${stLbl}</button>
+                        </div>
+                        <input type="text" value="${escapeHtml(item.note)}" placeholder="Note / règle..." onchange="updateChallenge30Note(${idx}, this.value)" class="w-full px-2 py-1 text-[11px] font-semibold bg-black/50 border border-neutral-800 rounded-lg text-white">
+                    </div>
+                `;
+            }).join('');
+        }
+
+        const PRE_SESSION_ITEMS = [
+            { id: 'pre_data', label: 'Data rentrée dans la data room' },
+            { id: 'pre_close', label: 'Coupure de tous les graphes (tous brokers)' },
+            { id: 'pre_pause', label: 'Pause obligatoire 5–10 min (timer, autre chose)' },
+            { id: 'pre_hide_pnl', label: 'P&L et solde masqués pendant la session' },
+            { id: 'pre_no_reopen', label: 'Aucune réouverture des graphes' }
+        ];
+
+        const POST_SESSION_SECTIONS = [
+            {
+                title: '1. Sessions ORB / IB',
+                items: [
+                    { id: 'post_morning', label: 'Matin : ORB (9h15–9h45) + IB (9h50–11h) respectés' },
+                    { id: 'post_afternoon', label: 'Après-midi : ORB (15h45–16h15) + IB (16h20–17h30) respectés' },
+                    { id: 'post_max2', label: 'Maximum 2 trades stricts par session' },
+                    { id: 'post_2nd_pos', label: '2e position conforme au plan (suivi semaines/mois)' },
+                    { id: 'post_clear_signal', label: 'Pas de trade sans signal clair' }
+                ]
+            },
+            {
+                title: '2. Sizing & Revenge',
+                items: [
+                    { id: 'post_sizing', label: 'Sizing du compte respecté (jamais dépassé)' },
+                    { id: 'post_same_size', label: 'Même taille après une perte' },
+                    { id: 'post_no_add', label: 'Aucun ajout sur position perdante' },
+                    { id: 'post_pause_loss', label: 'Pause respectée après perte nette' },
+                    { id: 'post_no_chase', label: 'Aucune tentative de rattrapage immédiat' }
+                ]
+            },
+            {
+                title: '3. Ressenti & Tilt',
+                items: [
+                    { id: 'post_focus', label: 'Focus maintenu tout au long de la session' },
+                    { id: 'post_no_forced', label: 'Pas de trade forcé en fin d'ORB ou d'IB' },
+                    { id: 'post_exec', label: 'Bonne exécution' },
+                    { id: 'post_no_greed', label: 'Pas de gourmandise (TP réaliste, pas trop loin)' },
+                    { id: 'post_patience', label: 'Impatience maîtrisée' },
+                    { id: 'post_hope', label: 'Espoir maîtrisé' },
+                    { id: 'post_revenge_urge', label: 'Envie de revenge forte mais non exécutée' }
+                ]
+            }
+        ];
+
+        function getNormalizedSessionRitual(dateKey, sessionKey) {
+            const raw = appData.sessionRituals && appData.sessionRituals[dateKey] && appData.sessionRituals[dateKey][sessionKey];
+            if (raw && typeof raw === 'object') {
+                return {
+                    pre: Array.isArray(raw.pre) ? raw.pre : [],
+                    post: Array.isArray(raw.post) ? raw.post : [],
+                    hopeNote: raw.hopeNote || '',
+                    tiltReason: raw.tiltReason || 'calme',
+                    revengeComment: raw.revengeComment || '',
+                    chartsNote: raw.chartsNote || ''
+                };
+            }
+            return { pre: [], post: [], hopeNote: '', tiltReason: 'calme', revengeComment: '', chartsNote: '' };
+        }
+
+        function computeSessionEvaluation(ritual) {
+            const preDone = PRE_SESSION_ITEMS.filter(i => ritual.pre.includes(i.id)).length;
+            const preComplete = preDone === PRE_SESSION_ITEMS.length;
+            const allPost = POST_SESSION_SECTIONS.flatMap(s => s.items);
+            const postDone = allPost.filter(i => ritual.post.includes(i.id)).length;
+            const ratio = allPost.length ? postDone / allPost.length : 0;
+
+            let verdict = 'Très mauvais';
+            let badgeCls = 'bg-rose-500/20 text-rose-300 border-rose-500/40';
+            if (!preComplete) {
+                verdict = 'À compléter (Avant session)';
+                badgeCls = 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+            } else if (ratio >= 0.92 && ritual.tiltReason === 'calme') {
+                verdict = 'Parfait';
+                badgeCls = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+            } else if (ratio >= 0.72) {
+                verdict = 'Bon';
+                badgeCls = 'bg-sky-500/20 text-sky-300 border-sky-500/40';
+            } else if (ratio >= 0.45) {
+                verdict = 'Peut mieux faire';
+                badgeCls = 'bg-orange-500/20 text-orange-300 border-orange-500/40';
+            }
+            return { preDone, preTotal: PRE_SESSION_ITEMS.length, preComplete, postDone, postTotal: allPost.length, verdict, badgeCls };
+        }
+
+        function toggleRitualItem(phase, itemId) {
+            const dateKey = getActiveDisciplineDateKey();
+            const sk = selectedDisciplineSessions[0] || 'S1';
+            appData.sessionRituals = appData.sessionRituals || {};
+            appData.sessionRituals[dateKey] = appData.sessionRituals[dateKey] || {};
+            const cur = getNormalizedSessionRitual(dateKey, sk);
+            const arr = phase === 'pre' ? cur.pre : cur.post;
+            const idx = arr.indexOf(itemId);
+            if (idx >= 0) arr.splice(idx, 1);
+            else arr.push(itemId);
+            appData.sessionRituals[dateKey][sk] = cur;
+            saveData();
+            renderReviewCard();
+        }
+
+        function updateRitualField(field, val) {
+            const dateKey = getActiveDisciplineDateKey();
+            const sk = selectedDisciplineSessions[0] || 'S1';
+            appData.sessionRituals = appData.sessionRituals || {};
+            appData.sessionRituals[dateKey] = appData.sessionRituals[dateKey] || {};
+            const cur = getNormalizedSessionRitual(dateKey, sk);
+            cur[field] = val;
+            appData.sessionRituals[dateKey][sk] = cur;
+            saveData();
         }
 
         function toggleRoutineDrawer() {
